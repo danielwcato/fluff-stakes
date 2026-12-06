@@ -1179,7 +1179,15 @@ html[data-band] #raceSet .tl .tl-item::before { content: ''; position: absolute;
 #raceSet .tl .setup-faces canvas { width: calc(30px * var(--u)); height: calc(30px * var(--u)); }
 #raceSet .tl .setup-more { margin-left: calc(4px * var(--u)); font-size: calc(12px * var(--u)); font-weight: 700; color: var(--ink-soft); }
 #raceSet .tl .setup-names { margin: 0; font-size: calc(12px * var(--u)); color: var(--ink-soft); }
-#raceSet .tl .tl-add #setup { margin-top: calc(2px * var(--u)); }
+#raceSet .tl .tl-add #setup { margin-top: 0; }
+@media (max-width: 700px) {
+  #raceSet .tl .tl-add .field-tools { column-gap: calc(6px * var(--u)); }
+  #raceSet .tl .tl-add #openEntries { font-size: calc(12px * var(--u)); padding: calc(7px * var(--u)) .6em; }
+  #raceSet .tl .tl-add .stepper { gap: calc(4px * var(--u)); }
+  #raceSet .tl .tl-add .stepper label { font-size: calc(12px * var(--u)); }
+  #raceSet .tl .tl-add .stepper .btn { padding-inline: .6em; }
+  #raceSet .tl .tl-add .stepper input { width: 3.6ch; }
+}
 #raceSet .tl .setup-card { transition: border-color .3s; }
 #raceSet .tl .setup-card.list { border-color: color-mix(in srgb, var(--straw) 55%, var(--line)); }
 #raceSet .tl .setup-ok { display: flex; align-items: center; gap: calc(7px * var(--u)); margin: 0 0 calc(8px * var(--u)); font-size: calc(13px * var(--u)); font-weight: 700; line-height: 1.3; color: var(--ink); }
