@@ -4,7 +4,7 @@ const wlMark = k => { try { localStorage.setItem(k, '1'); } catch (e) {   } };
 let welcomeEl = null, namesTipEl = null;
 
 function openNamesBox() {
-  setMenu(true); showTab($('#tab-card'));
+  setMenu(true); showTab($('#tab-card')); tlOpen('tlBefore');
   if ($('#sheet').hidden) $('#openEntries').click();
   setTimeout(() => $('#sheet').scrollIntoView({ block: 'center' }), 60);
 }

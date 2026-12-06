@@ -7,7 +7,7 @@ const failOnce = (part, err) => { if (!loopFailed.has(part)) { loopFailed.add(pa
 let raceFailRun = 0, raceFailNoted = false;
 function tick(now) {
   if (wiping) return;
-  try { frame(now); } finally { requestAnimationFrame(tick); }
+  try { frame(now); hdrPrevTick(); } finally { requestAnimationFrame(tick); }
 }
 function frame(now) {
   const real = clamp((now - last) / 1000, 0, .1); last = now;

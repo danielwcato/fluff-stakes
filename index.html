@@ -161,7 +161,8 @@
       </div>
       <ol class="tl">
         <li>
-          <h3 class="tl-when">Before the race</h3>
+          <h3 class="tl-when"><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="tlBefore"><span>Before the race</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3>
+          <div class="tl-body" id="tlBefore">
           <div class="tl-item tl-add">
             <h4>Set up your silkies</h4>
             <div class="setup-card" id="setupCard">
@@ -222,7 +223,8 @@
               <button class="btn small" type="button" data-hdr="b" aria-pressed="false">County fair</button>
               <button class="btn small" type="button" data-hdr="c" aria-pressed="false">Scoreboard</button>
             </div>
-            <div class="pad-stage pad-row" role="group" aria-label="Paddock look">
+            <div class="pad-stage pad-row pad-pic" role="group" aria-label="Paddock look">
+              <div class="hdr-preview" id="hdrPreview" aria-hidden="true" inert><div></div></div>
               <span class="pad-lbl">Paddock</span>
               <button class="btn small pad-step" type="button" data-step="-1" aria-label="Previous paddock look"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
               <button class="pad-name" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Paddock look: pick from a list"><span data-pad="auto"></span><span data-pad="plain"></span><span data-pad="spring"></span><span data-pad="summer"></span><span data-pad="autumn"></span><span data-pad="winter"></span><span data-pad="easter"></span><span data-pad="halloween"></span><span data-pad="thanksgiving"></span><span data-pad="christmas"></span><svg class="pad-caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5l4 4 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
@@ -250,9 +252,11 @@
             </div>
             <p class="note">Style sets the scenery along with the scoreboard. By date matches the season or holiday.</p>
           </div>
+          </div>
         </li>
         <li>
-          <h3 class="tl-when">During the race</h3>
+          <h3 class="tl-when"><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="tlDuring"><span>During the race</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3>
+          <div class="tl-body" id="tlDuring">
           <div class="tl-item">
             <h4>Podium plates</h4>
             <p class="note">How many top places get plates and are on the winner card.</p>
@@ -270,9 +274,11 @@
               <button class="btn small pad-step" type="button" data-pp-step="1" aria-label="Next: when the plates show"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
             </div>
           </div>
+          </div>
         </li>
         <li>
-          <h3 class="tl-when">At the finish</h3>
+          <h3 class="tl-when"><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="tlFinish"><span>At the finish</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3>
+          <div class="tl-body" id="tlFinish">
           <div class="tl-item">
             <h4>Winner card</h4>
             <div class="seg card-pick" role="group" aria-label="Which winner card pops up after a race">
@@ -283,9 +289,11 @@
             <div class="card-preview" id="cardPreview" aria-hidden="true" inert><div></div></div>
             <p class="note phone-note">The card preview isn’t available on small screens, like phones held upright.</p>
           </div>
+          </div>
         </li>
         <li>
-          <h3 class="tl-when">Before the next race</h3>
+          <h3 class="tl-when"><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="tlNext"><span>Before the next race</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3>
+          <div class="tl-body" id="tlNext">
           <div class="tl-item">
             <h4>1st place winner</h4>
             <div class="seg win-stay" role="group" aria-label="After the race, the winner">
@@ -293,6 +301,7 @@
               <button class="btn small" type="button" data-leave="0" aria-pressed="false">Stays</button>
               <label for="optRemove" hidden><input type="checkbox" id="optRemove" checked> The winner leaves the field after each race</label>
             </div>
+          </div>
           </div>
         </li>
       </ol>

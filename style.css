@@ -1112,7 +1112,7 @@ html[data-corner] .race-btns.snap { transition: translate .3s cubic-bezier(.2, .
 #raceSet .tl .tl-item .note, #raceSet .tl .tl-item .opts { margin: 0; }
 #raceSet .tl .seg { flex-wrap: wrap; row-gap: calc(6px * var(--u)); }
 #raceSet .tl .seg .btn { white-space: nowrap; }
-#raceSet .tl .card-preview, #raceSet .tl .pad-stage { width: 100%; }
+#raceSet .tl .card-preview, #raceSet .tl .pad-stage, #raceSet .tl .hdr-preview { width: 100%; }
 #raceSet.locked > ol.tl.tl { opacity: 1; }
 #raceSet.locked .tl .tl-item { opacity: .5; }
 #raceSet.locked .tl .tl-btn > :disabled { opacity: .5; }
@@ -1594,6 +1594,17 @@ html[data-band] #raceSet .tl .tl-item::before { content: ''; position: absolute;
 .nt-go:focus-visible { outline: calc(2px * var(--u)) solid #fff; outline-offset: calc(3px * var(--u)); border-radius: calc(4px * var(--u)); }
 .names-tip .wl-x { color: #fff; top: 50%; translate: 0 -50%; right: calc(6px * var(--u)); font-size: calc(19px * var(--u)); }
 
+.hdr-preview { position: relative; width: 100%; overflow: hidden; border-radius: calc(12px * var(--u)) calc(12px * var(--u)) 0 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+.hdr-preview > div { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: var(--paddock); }
+.hdr-preview .mk { position: relative; }
+.hdr-preview canvas { display: block; }
+.hdr-preview *, .hdr-preview *::before, .hdr-preview *::after { animation: none !important; transition: none !important; }
+.pad-stage.pad-row.pad-pic { display: block; width: 100%; min-height: calc(36px * var(--u)); }
+.pad-stage.pad-row.pad-pic > .pad-lbl { display: none; }
+.pad-stage.pad-row.pad-pic > .pad-step { position: absolute; bottom: calc(4px * var(--u)); }
+.pad-stage.pad-row.pad-pic > .pad-name { position: absolute; left: 50%; bottom: calc(4px * var(--u)); translate: -50% 0; height: calc(28px * var(--u)); }
+.pad-stage.pad-row.pad-pic > .pad-drop.up { top: auto; bottom: calc(38px * var(--u)); }
 .gear-info { right: calc(44px * var(--u)); border-radius: 50%; padding: calc(3px * var(--u)); }
 .gear-menu.mini .gear-info { right: calc(10px * var(--u)); top: calc(10px * var(--u) + 26px * var(--u) + 4px * var(--u) + var(--gg)); }
 .about-pop { box-sizing: border-box; width: min(calc(420px * var(--u)), calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px);
@@ -1613,3 +1624,9 @@ a.btn svg { width: calc(11px * var(--u)); height: calc(11px * var(--u)); flex: n
 .mk-about { font: inherit; color: inherit; letter-spacing: inherit; text-shadow: inherit; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; }
 .mk-about:hover b, .mk-about:focus-visible b { text-decoration: underline; text-underline-offset: calc(2px * var(--u)); }
 .mk.mk[data-pre] .wb .wb-figs > :not(:last-child) { display: none; }
+
+#raceSet .tl .tl-body { display: flex; flex-direction: column; align-items: flex-start; gap: inherit; width: 100%; }
+#raceSet .tl .tl-when .sec-toggle { gap: calc(7px * var(--u)); }
+#raceSet .tl .tl-when .sec-toggle svg { width: calc(12px * var(--u)); height: calc(12px * var(--u)); }
+#raceSet .tl .tl-when .sec-toggle:hover svg { color: var(--ink); }
+html[data-band] #raceSet .tl > li:last-child:has(> .tl-body[hidden])::after { display: none; }

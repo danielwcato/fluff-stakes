@@ -2,7 +2,7 @@
 const BAND_V = ['a', 'b', 'c'];
 const HDR_KEY = 'fluff-stakes-header', HDR_NAMES = { a: 'Fence signs', b: 'County fair', c: 'Scoreboard' };
 const BAND_STATUS = { card: 'Up next', herd: 'Up next', countdown: 'Get set', racing: 'Racing', finished: 'Finished' };
-let mkV = 'a';
+let mkV = 'c';
 try { const v = localStorage.getItem(HDR_KEY); if (BAND_V.includes(v)) mkV = v; } catch (e) {   }
 document.documentElement.dataset.band = mkV;
 const hdrEl = $('#band');
@@ -133,9 +133,9 @@ function mkRosette() {
 }
 
 const CONF = ['#ef5b5b', '#f8a23d', '#f6dd55', '#5cbf6b', '#4f86d6', '#9b5fc6', '#f7b9c6'];
-function drawBunting() {
-  const svg = hdrEl.querySelector('.b-bunting svg'); if (!svg) return;
-  const w = hdrEl.clientWidth, u = typeof ui === 'number' ? ui : 1, sag = 16 * u, top = 4 * u, span = 260 * u, fl = 15 * u, fh = 19 * u;
+function drawBunting(root = hdrEl) {
+  const svg = root.querySelector('.b-bunting svg'); if (!svg) return;
+  const w = root.clientWidth, u = typeof ui === 'number' ? ui : 1, sag = 16 * u, top = 4 * u, span = 260 * u, fl = 15 * u, fh = 19 * u;
   svg.setAttribute('viewBox', `0 0 ${w} ${top + sag + fh + 4}`); svg.setAttribute('width', w); svg.setAttribute('height', top + sag + fh + 4);
   svg.replaceChildren();
   const n = Math.max(1, Math.round(w / span)), sw = w / n;
@@ -177,9 +177,12 @@ function initPicker() {
     themeSel.value = k; themeSel.dispatchEvent(new Event('change'));
   });
   initPadDrop();
-  themeSel.addEventListener('change', paintPad);
+  themeSel.addEventListener('change', () => { paintPad(); paintHdrPreviewSoon(); });
   paintPad();
   new ResizeObserver(hdrWrap).observe($('.hdr-pick'));
+  let prevW = 0;
+  new ResizeObserver(() => { const w = $('#hdrPreview').clientWidth; if (w && w !== prevW) { prevW = w; paintHdrPreviewSoon(); } else if (!w) prevW = 0; }).observe($('#hdrPreview'));
+  window.addEventListener('resize', paintHdrPreviewSoon);
 }
 function initPadDrop() {
   const row = $('.pad-row'), pill = row.querySelector('.pad-name'), drop = row.querySelector('.pad-drop');
@@ -203,7 +206,7 @@ function initPadDrop() {
       }
     }
     drop.hidden = false; row.classList.add('open'); pill.setAttribute('aria-expanded', 'true');
-    drop.style.left = pill.offsetLeft + 'px'; drop.style.minWidth = pill.offsetWidth + 'px';
+    drop.style.left = (pill.getBoundingClientRect().left - row.getBoundingClientRect().left) + 'px'; drop.style.minWidth = pill.offsetWidth + 'px';
     drop.classList.remove('up'); drop.style.maxHeight = '';
     let sc = row.parentElement; while (sc && sc !== document.body && !/auto|scroll/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
     const pr = pill.getBoundingClientRect(), sr = sc && sc !== document.body ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight };
@@ -243,6 +246,37 @@ function setHeader(v) {
   mkV = v;
   try { localStorage.setItem(HDR_KEY, v); } catch (e) {   }
   mkBuild();
+  paintHdrPreviewSoon();
+}
+const HDR_PREV_W = 1000;
+let hdrPrevDue = 0;
+function paintHdrPreviewSoon() { hdrPrevDue = 2; }
+function hdrPrevTick() { if (hdrPrevDue && !--hdrPrevDue) paintHdrPreview(); }
+function paintHdrPreview() {
+  const box = $('#hdrPreview');
+  if (!box || !box.offsetWidth) return;
+  const inner = box.firstElementChild, u = typeof ui === 'number' ? ui : 1, w = hdrEl.clientWidth;
+  if (!w || !hdrEl.offsetHeight) return;
+  const copy = hdrEl.cloneNode(true), from = [hdrEl, ...hdrEl.querySelectorAll('*')], to = [copy, ...copy.querySelectorAll('*')];
+  from.forEach((el, i) => { if (el.style && el.style.cssText) to[i].style.cssText = el.style.cssText; });
+  copy.removeAttribute('id');
+  const pw = Math.min(w, HDR_PREV_W * u);
+  copy.style.width = pw + 'px'; inner.style.width = pw + 'px'; inner.style.transform = 'none';
+  inner.replaceChildren(copy);
+  if (pw < w) {
+    copy.dataset.t = tierTokens(pw / u); delete copy.dataset.room;
+    const ol = copy.querySelector('.mk-lines');
+    if (ol && ol.offsetWidth / u < CALL_MIN) copy.dataset.room = 'stack';
+    drawBunting(copy);
+  }
+  fitLines(copy); fitBoard(copy);
+  const cr = canvas.getBoundingClientRect(), k = canvas.width / (cr.width || w), top = Math.max(0, hdrEl.getBoundingClientRect().bottom - cr.top);
+  const strip = Math.round(copy.offsetHeight * .55 + 36 * u * pw / box.clientWidth), cv = document.createElement('canvas');
+  cv.width = Math.round(pw * k); cv.height = Math.round(strip * k); cv.style.width = pw + 'px'; cv.style.height = strip + 'px';
+  if (canvas.width && canvas.height) cv.getContext('2d').drawImage(canvas, 0, Math.round(top * k), cv.width, cv.height, 0, 0, cv.width, cv.height);
+  inner.append(cv);
+  const s = box.clientWidth / pw;
+  inner.style.transform = `scale(${s})`; box.style.height = Math.ceil(inner.offsetHeight * s) + 'px';
 }
 const ftIn = cm => { let inch = Math.round(cm / 2.54); if (inch < 12) return inch + ' in'; const f = Math.floor(inch / 12); inch -= f * 12; return f + ' ft' + (inch ? ' ' + inch + ' in' : ''); };
 function mkData() {
@@ -290,14 +324,14 @@ function paintBand() {
   hdrEl.dataset.phase = phase; hdrEl.dataset.theme = themeKey;
   if (mkLast.pad !== col.pad + col.pad2) { hdrEl.style.setProperty('--mk-pad', col.pad); hdrEl.style.setProperty('--mk-pad2', col.pad2); }
   d.pad = col.pad + col.pad2;
-  if (hdrEl.clientWidth !== mkW) { mkW = hdrEl.clientWidth; drawBunting(); fitLines(); }
+  if (hdrEl.clientWidth !== mkW) { mkW = hdrEl.clientWidth; drawBunting(); fitLines(); paintHdrPreviewSoon(); }
   mkLast = d;
   if (boardDirty) { boardDirty = false; fitBoard(); }
   paintWins();
 }
 const WB_FIT_MIN = .8;
-function fitBoard() {
-  for (const wb of hdrEl.querySelectorAll('.wb')) {
+function fitBoard(root = hdrEl) {
+  for (const wb of root.querySelectorAll('.wb')) {
     const head = wb.querySelector('.wb-head'), title = wb.querySelector('.wb-title'), figs = wb.querySelector('.wb-figs');
     title.style.removeProperty('--u'); figs.style.removeProperty('--u');
     if (!head.getClientRects().length) continue;

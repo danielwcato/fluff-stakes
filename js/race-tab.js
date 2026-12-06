@@ -1,6 +1,24 @@
 'use strict';
 const rtEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
+const TL_FOLDS_KEY = 'fluff-stakes-tl-folds';
+let tlFolded = {};
+try { tlFolded = JSON.parse(localStorage.getItem(TL_FOLDS_KEY) || '{}') || {}; } catch (e) {   }
+function tlSet(body, open) {
+  const b = document.querySelector(`#raceSet .tl .sec-toggle[aria-controls="${body.id}"]`);
+  b.setAttribute('aria-expanded', open); body.hidden = !open;
+  if (open) delete tlFolded[body.id]; else tlFolded[body.id] = 1;
+  try { localStorage.setItem(TL_FOLDS_KEY, JSON.stringify(tlFolded)); } catch (e) {   }
+}
+function tlOpen(id) { const body = document.getElementById(id); if (body && body.hidden) tlSet(body, true); }
+function initTlFolds() {
+  for (const b of document.querySelectorAll('#raceSet .tl .sec-toggle')) {
+    const body = document.getElementById(b.getAttribute('aria-controls'));
+    if (tlFolded[body.id]) { b.setAttribute('aria-expanded', 'false'); body.hidden = true; }
+    b.addEventListener('click', () => tlSet(body, body.hidden));
+  }
+}
+
 function paintLenLimits() {
   const span = $('#lenLimits'); if (!span) return;
   const t = s => s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`;
@@ -239,9 +257,10 @@ function initRaceTab() {
   });
   new ResizeObserver(() => paintPlates()).observe($('#platesPic'));
   const ownPrev = paintPreview;
-  paintPreview = (...a) => { ownPrev(...a); paintPlates(); $('#cardPreview').zoomPaint(); };
+  paintPreview = (...a) => { ownPrev(...a); paintPlates(); $('#cardPreview').zoomPaint(); paintHdrPreviewSoon(); };
   initZooms();
   const ownSave = save; save = (...a) => { const r = ownSave(...a); paintSetupSoon(); paintPlatesSoon(); return r; };
   paintSetup();
   initLenSpin();
+  initTlFolds();
 }
