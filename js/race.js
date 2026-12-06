@@ -36,7 +36,7 @@ const TIPS = {
   'tab-card': 'Race settings: distance, odds, winners and podium plates', 'tab-silkies': 'The field: names, how many, the participants and the live standings', 'tab-season': 'Winners, leaderboard, awards and totals', 'tab-prizes': 'Prizes: what each race’s 1st, 2nd and 3rd place take home', 'tab-settings': 'Settings: speed, look, sound and starting over',
   menuClose: 'Close the menu',
   distM: 'Race distance in feet, 2 to 98', distS: 'How long the winner usually takes, in seconds; type a time and the distance follows',
-  restartPanel: 'Call this race off and walk everyone back; it does not count (only during a race)', openEntries: 'Paste a list of names, one per line',
+  openEntries: 'Paste a list of names, one per line',
   less: 'One fewer silkie', more: 'One more silkie', count: 'How many silkies race: tap, type a number, press Enter',
   listToggle: 'Show or hide the list of participants', listSearch: 'Find a participant by name, or #12 for number 12',
   boardSearch: 'Find a silkie on the leaderboard by name', statsCsv: 'Save every silkie’s career numbers as a spreadsheet (CSV)',
@@ -122,14 +122,13 @@ function paintCard() {
   const locked = phase === 'racing' || phase === 'countdown' || phase === 'herd';
   for (const el of [$('#raceSet'), $('#setup')]) {
     el.classList.toggle('locked', locked);
-    for (const ctl of el.querySelectorAll('input, select, textarea, button:not(.sec-toggle):not(#restartPanel)')) {
+    for (const ctl of el.querySelectorAll('input, select, textarea, button:not(.sec-toggle)')) {
       if (locked && !ctl.disabled) { ctl.disabled = true; ctl.dataset.locked = '1'; }
       else if (!locked && ctl.dataset.locked) { ctl.disabled = false; delete ctl.dataset.locked; }
     }
   }
   $('#lockNote').hidden = !locked;
   syncPrizes();
-  $('#restartPanel').disabled = phase !== 'racing' && phase !== 'countdown';
   $('#newSeries').disabled = locked;
   $('#cardTitle').textContent = phase === 'finished' ? 'Final order' : live ? 'Standings' : 'Race card';
   const totals = new Map(), seen = new Map();

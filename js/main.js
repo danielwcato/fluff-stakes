@@ -284,7 +284,6 @@ for (const box of [countEl, $('#distM'), $('#distI'), $('#distMin'), $('#distS')
   box.addEventListener('focus', () => setTimeout(() => { try { box.select(); } catch (e) {   } }, 0));
   box.addEventListener('keydown', e => { if (e.key === 'Enter') box.blur(); });
 }
-$('#restartPanel').addEventListener('click', () => { restartRace(); });
 
 const scaleSel = $('#scale'), fsCorner = $('#fsCorner');
 function applyScale() {
