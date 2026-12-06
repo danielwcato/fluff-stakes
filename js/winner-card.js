@@ -27,6 +27,17 @@ function wavy(text, cls) {
   }
   return h;
 }
+const STAMP_DATE = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), STAMP_TIME = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+function stamp(D) {
+  const el = wcEl('div', 'wm-stamp'), at = new Date(D.at || Date.now());
+  const date = wcEl('span', 'wm-st-date', STAMP_DATE.format(at)), foot = wcEl('span', 'wm-st-foot', `${STAMP_TIME.format(at)} · Race ${D.race}`);
+  date.setAttribute('aria-hidden', 'true'); foot.setAttribute('aria-hidden', 'true');
+  el.append(wcEl('span', 'wm-st-word', 'Official'), date, foot);
+  return el;
+}
+const stampInk = new Image();
+stampInk.addEventListener('load', () => document.documentElement.classList.add('ink-ok'));
+stampInk.src = 'img/stamp-ink.png';
 function rosette() {
   const s = svgEl('svg', { viewBox: '0 0 140 170', class: 'wm-rosette-svg', 'aria-hidden': 'true' });
   const tail = (x, rot) => svgEl('path', { d: 'M-13 0 L13 0 L13 70 L0 58 L-13 70 Z', transform: `translate(${x} 92) rotate(${rot})`, fill: '#4f86d6', stroke: '#1c2f5e', 'stroke-width': '2.5', 'stroke-linejoin': 'round' });
@@ -40,25 +51,55 @@ function rosette() {
   s.append(svgEl('circle', { cx: 70, cy: 70, r: 47, fill: '#fff6d8', stroke: '#1c2f5e', 'stroke-width': '2', 'stroke-dasharray': '4 4' }));
   return s;
 }
+let prizeBook = null;
+const WM_PLACE = ['1st', '2nd', '3rd'], WM_METAL = ['gold', 'silver', 'bronze'];
+const cardPrizes = race => prizeBook ? prizeBook.won(race) : null;
+function prizeTicket(list, k) {
+  const t = wcEl('div', 'wm-ticket ' + WM_METAL[k]), stub = wcEl('span', 'wm-stub'), body = wcEl('div', 'wm-items'), MAX = 3;
+  stub.append(wcEl('b', null, WM_PLACE[k]), wcEl('small', null, 'prize'));
+  for (const p of list.slice(0, list.length > MAX ? MAX - 1 : MAX)) {
+    const row = wcEl('span', 'wm-thing'), pic = prizePic(p);
+    pic.classList.add('wm-pz');
+    row.append(pic, wcEl('span', 'wm-pz-name', p.name || prizeKind(p.kind)));
+    body.append(row);
+  }
+  if (list.length > MAX) body.append(wcEl('span', 'wm-more', `and ${list.length - MAX + 1} more`));
+  t.append(stub, body);
+  return t;
+}
+function fitPairs(el) {
+  const box = el.querySelector('.wm-hero > .wm-tags');
+  if (!box) return;
+  const pairs = box.querySelectorAll(':scope > .wm-pair');
+  if (!pairs.length) return;
+  box.style.removeProperty('--pw');
+  const w = Math.max(...[...pairs].map(e => e.offsetWidth));
+  if (w > 0) box.style.setProperty('--pw', Math.ceil(w) + 'px');
+}
 const cardN = () => platesN || 3;
 function buildDesign(d, D) {
   D = Object.assign({}, D, { top: D.top.slice(0, cardN()) });
-  const [w, s2, s3] = D.top, nodes = [];
+  const [w, s2, s3] = D.top, nodes = [], P = D.top.map((_, k) => D.prizes && D.prizes[k]);
   if (d === 'a') {
     const hero = wcEl('div', 'wm-hero'), ros = wcEl('div', 'wm-rosette');
     ros.append(rosette(), cardPortrait(w, 84, 'wm-dance'));
     const txt = wcEl('div', 'wm-txt');
     const wt = wcEl('p', 'wm-wtime'); wt.append(wcEl('span', 'wm-place', '1st'), wcEl('b', null, w.time));
-    const wrow = wcEl('div', 'wm-wrow'); wrow.append(wt, wcEl('div', 'wm-stamp', 'Official'));
-    txt.append(wcEl('p', 'wm-kicker', `Race ${D.race} · The Fluff Stakes`), wavy(`${w.name} wins!`, 'wm-head'), wrow, wcEl('p', 'wm-sub', D.sub));
+    const wrow = wcEl('div', 'wm-wrow'); wrow.append(wt, stamp(D));
+    txt.append(wcEl('p', 'wm-kicker', `Race ${D.race} · The Fluff Stakes`), wavy(`${w.name} wins!`, 'wm-head'), wrow);
+    if (P[0]) { txt.append(prizeTicket(P[0], 0)); hero.classList.add('wm-prized'); }
+    txt.append(wcEl('p', 'wm-sub', D.sub));
     const tags = wcEl('div', 'wm-tags');
     [s2, s3].forEach((p, q) => {
       if (!p) return;
       const t = wcEl('div', 'wm-tag ' + (q ? 'bronze' : 'silver')), who = wcEl('span', 'wm-who');
       who.append(wcEl('b', null, p.name), wcEl('small', null, p.time));
-      t.append(wcEl('span', 'wm-place', q ? '3rd' : '2nd'), cardPortrait(p, 34, 'wm-hop'), who); tags.append(t);
+      t.append(wcEl('span', 'wm-place', q ? '3rd' : '2nd'), cardPortrait(p, 56, 'wm-hop'), who);
+      if (P[q + 1]) { const pair = wcEl('div', 'wm-pair'); pair.append(t, prizeTicket(P[q + 1], q + 1)); tags.append(pair); }
+      else tags.append(t);
     });
-    txt.append(tags); hero.append(ros, txt); nodes.push(hero);
+    hero.append(ros, txt); if (tags.childElementCount) hero.append(tags); else hero.classList.add('wm-solo');
+    nodes.push(hero);
     if (D.awards.length) {
       const aw = wcEl('ul', 'wm-badges');
       D.awards.forEach(([k, v], i) => { const li = wcEl('li'); li.style.animationDelay = (.5 + i * .12) + 's'; li.append(wcEl('span', 'wm-dot'), wcEl('span', 'wm-k', k), wcEl('span', 'wm-v', v)); aw.append(li); });
@@ -72,9 +113,12 @@ function buildDesign(d, D) {
       const col = wcEl('div', 'wm-col ' + cls), stand = wcEl('div', 'wm-stand'), plate = wcEl('div', 'wm-plate');
       stand.append(cardPortrait(p, n === '1' ? 100 : 72, n === '1' ? 'wm-dance' : 'wm-hop'));
       plate.append(wcEl('b', null, p.name), wcEl('small', null, p.time));
-      col.append(stand, plate, wcEl('div', 'wm-step', n)); pod.append(col);
+      col.append(stand, plate);
+      if (P[n - 1]) col.append(prizeTicket(P[n - 1], n - 1));
+      col.append(wcEl('div', 'wm-step', n)); pod.append(col);
     }
-    pod.append(wcEl('div', 'wm-stamp', 'Official'));
+    pod.append(stamp(D));
+    if (D.top.length === 2) pod.classList.add('wm-two');
     nodes.push(pod);
     if (D.awards.length) {
       const aw = wcEl('dl', 'wm-dots');
@@ -91,7 +135,13 @@ function buildDesign(d, D) {
          wcEl('span', 'wm-name', p.name), wcEl('span', 'wm-lead'), wcEl('span', 'wm-time', p.time));
       ol.append(li);
     });
-    txt.append(ol); grid.append(snap, txt, wcEl('div', 'wm-stamp', 'Official')); nodes.push(grid);
+    txt.append(ol);
+    if (P.some(Boolean)) {
+      const tix = wcEl('div', 'wm-tix');
+      P.forEach((p, k) => { if (p) tix.append(prizeTicket(p, k)); });
+      txt.append(tix);
+    }
+    grid.append(snap, txt, stamp(D)); nodes.push(grid);
     if (D.awards.length) {
       const st = wcEl('ul', 'wm-stickers');
       D.awards.forEach(([k, v], i) => { const li = wcEl('li'); li.style.animationDelay = (.6 + i * .15) + 's'; li.append(wcEl('span', 'wm-k', k), wcEl('span', 'wm-v', v)); st.append(li); });
@@ -100,7 +150,10 @@ function buildDesign(d, D) {
   }
   return nodes;
 }
+const fitNarrow = el => el.classList.toggle('wm-narrow', el.offsetWidth < 960 * ui);
+new ResizeObserver(() => { fitNarrow(resultsEl); fitPairs(resultsEl); }).observe(resultsEl);
 function showWinnerCard(D) {
+  if (!('prizes' in D)) D.prizes = cardPrizes(D.race);
   cardData = D; cardHide.clear();
   renderCard();
 }
@@ -111,6 +164,7 @@ function renderCard() {
   void resultsEl.offsetWidth;
   resultsEl.classList.add('wm', 'wm-' + cardStyle);
   resultsEl.replaceChildren(...buildDesign(cardStyle, cardData), ...keep);
+  fitPairs(resultsEl);
   if (runPending) for (const el of resultsEl.querySelectorAll('canvas[data-lane]')) el.classList.add('wm-wait');
   paintPreview();
 }
@@ -267,6 +321,8 @@ function paintBox(g, cs, r) {
   if (sides.length === 1) {
     const k = sides[0].k, y = k === 'Top' ? r.top + w / 2 : r.bottom - w / 2, x = k === 'Left' ? r.left + w / 2 : r.right - w / 2;
     if (k === 'Top' || k === 'Bottom') { g.moveTo(r.left, y); g.lineTo(r.right, y); } else { g.moveTo(x, r.top); g.lineTo(x, r.bottom); }
+  } else if (sides.length === 2 && sides[0].k === 'Top' && sides[1].k === 'Bottom') {
+    g.moveTo(r.left, r.top + w / 2); g.lineTo(r.right, r.top + w / 2); g.moveTo(r.left, r.bottom - w / 2); g.lineTo(r.right, r.bottom - w / 2);
   } else {
     const out = k => sides.some(s => s.k === k) ? 0 : w, L = out('Left'), T = out('Top'), Rt = out('Right'), B = out('Bottom');
     if (L + T + Rt + B) { g.rect(r.left, r.top, r.width, r.height); g.clip(); g.beginPath(); }
@@ -317,26 +373,37 @@ function paintSvg(g, svg, r) {
   if (!vb || !vb.width) return;
   const s = Math.min(r.width / vb.width, r.height / vb.height);
   g.save(); g.translate(r.left + (r.width - vb.width * s) / 2 - vb.x * s, r.top + (r.height - vb.height * s) / 2 - vb.y * s); g.scale(s, s);
-  for (const n of svg.children) {
+  paintSvgKids(g, svg);
+  g.restore();
+}
+function paintSvgKids(g, parent) {
+  for (const n of parent.children) {
     g.save();
-    for (const m of (n.getAttribute('transform') || '').matchAll(/(translate|rotate)\(([^)]*)\)/g)) {
+    for (const m of (n.getAttribute('transform') || '').matchAll(/(translate|rotate|scale)\(([^)]*)\)/g)) {
       const a = m[2].trim().split(/[\s,]+/).map(Number);
-      if (m[1] === 'translate') g.translate(a[0], a[1] || 0); else g.rotate(a[0] * Math.PI / 180);
+      if (m[1] === 'translate') g.translate(a[0], a[1] || 0);
+      else if (m[1] === 'scale') g.scale(a[0], a.length > 1 ? a[1] : a[0]);
+      else if (a.length >= 3) { g.translate(a[1], a[2]); g.rotate(a[0] * Math.PI / 180); g.translate(-a[1], -a[2]); }
+      else g.rotate(a[0] * Math.PI / 180);
     }
+    const tag = n.tagName.toLowerCase(), at = k => n.getAttribute(k), num = k => +(at(k) || 0);
+    if (tag === 'g') { paintSvgKids(g, n); g.restore(); continue; }
     let p = null;
-    if (n.tagName === 'path') p = new Path2D(n.getAttribute('d'));
-    else if (n.tagName === 'circle') { p = new Path2D(); p.arc(+n.getAttribute('cx'), +n.getAttribute('cy'), +n.getAttribute('r'), 0, Math.PI * 2); }
+    if (tag === 'path') p = new Path2D(at('d'));
+    else if (tag === 'circle') { p = new Path2D(); p.arc(num('cx'), num('cy'), num('r'), 0, Math.PI * 2); }
+    else if (tag === 'rect') { p = new Path2D(); p.roundRect(num('x'), num('y'), num('width'), num('height'), num('rx')); }
     if (p) {
-      const f = n.getAttribute('fill'), st = n.getAttribute('stroke'), da = n.getAttribute('stroke-dasharray');
+      const cs = getComputedStyle(n), f = at('fill') || cs.fill, st = at('stroke') || cs.stroke, da = at('stroke-dasharray') || cs.strokeDasharray;
+      g.globalAlpha *= cssPx(cs.opacity);
       if (f && f !== 'none') { g.fillStyle = f; g.fill(p); }
       if (st && st !== 'none') {
-        g.strokeStyle = st; g.lineWidth = +(n.getAttribute('stroke-width') || 1); g.lineJoin = n.getAttribute('stroke-linejoin') || 'miter';
-        g.setLineDash(da ? da.split(/[\s,]+/).map(Number) : []); g.stroke(p);
+        g.strokeStyle = st; g.lineWidth = parseFloat(at('stroke-width') || cs.strokeWidth) || 1;
+        g.lineJoin = at('stroke-linejoin') || cs.strokeLinejoin || 'miter'; g.lineCap = at('stroke-linecap') || cs.strokeLinecap || 'butt';
+        g.setLineDash(da && da !== 'none' ? da.split(/[\s,]+/).map(parseFloat).filter(Number.isFinite) : []); g.stroke(p);
       }
     }
     g.restore();
   }
-  g.restore();
 }
 function paintLeader(g, row) {
   const dt = row.querySelector('dt'), dd = row.querySelector('dd'), cs = getComputedStyle(row, '::after'), w = cssPx(cs.borderBottomWidth);
@@ -351,6 +418,19 @@ function paintLeader(g, row) {
   g.save(); g.strokeStyle = cs.borderBottomColor; g.lineWidth = w; g.setLineDash([0, w * 2]); g.lineCap = 'round';
   g.beginPath(); g.moveTo(x1, y); g.lineTo(x2, y); g.stroke(); g.restore();
 }
+function paintInk(g, el, cs, r, turns) {
+  const sheet = document.createElement('canvas'); sheet.width = g.canvas.width; sheet.height = g.canvas.height;
+  const sg = sheet.getContext('2d');
+  sg.setTransform(g.getTransform());
+  paintInside(sg, el, cs, r, turns);
+  const size = (cs.maskSize || cs.webkitMaskSize || '').split(' ').map(cssPx), pos = (cs.maskPosition || cs.webkitMaskPosition || '').split(' ').map(v => parseFloat(v) / 100);
+  const tw = size[0] || 240 * ui, th = size[1] || 150 * ui, px = Number.isFinite(pos[0]) ? pos[0] : .3, py = Number.isFinite(pos[1]) ? pos[1] : .4;
+  const pat = sg.createPattern(stampInk, 'repeat');
+  pat.setTransform(new DOMMatrix().translate(r.left + (r.width - tw) * px, r.top + (r.height - th) * py).scale(tw / stampInk.naturalWidth, th / stampInk.naturalHeight));
+  sg.globalCompositeOperation = 'destination-in'; sg.fillStyle = pat;
+  sg.fillRect(r.left, r.top, r.width, r.height);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(sheet, 0, 0); g.restore();
+}
 function paintEl(g, el, turns) {
   const cs = getComputedStyle(el);
   if (cs.display === 'none' || cs.visibility === 'hidden' || el.classList.contains('sr-only')) return;
@@ -363,6 +443,12 @@ function paintEl(g, el, turns) {
     g.translate(cssLen(tx, r.width), cssLen(ty, r.height));
     if (t.rotate !== 'none') { g.translate(r.left + ox, r.top + oy); g.rotate(parseFloat(t.rotate) * Math.PI / 180); g.translate(-r.left - ox, -r.top - oy); }
   }
+  if (el.classList.contains('wm-stamp') && stampInk.naturalWidth && document.documentElement.classList.contains('ink-ok')) paintInk(g, el, cs, r, turns);
+  else paintInside(g, el, cs, r, turns);
+  g.restore();
+}
+function paintInside(g, el, cs, r, turns) {
+  g.save();
   const poly = /^polygon\((.*)\)$/.exec(cs.clipPath);
   if (poly) {
     g.beginPath();
@@ -398,7 +484,9 @@ async function cardImage(D, style) {
   card.replaceChildren(...buildDesign(style, D));
   const when = new Date(D.at || Date.now());
   card.append(wcEl('p', 'wm-when', new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(when)));
+  card.classList.toggle('wm-narrow', resultsEl.classList.contains('wm-narrow'));
   host.append(card); document.body.append(host);
+  fitPairs(card);
   try {
     for (const cv of card.querySelectorAll('canvas[data-v]')) drawPortrait(cv, cv.dataset.v, +cv.dataset.sz * 2, cv.dataset.w, cv.dataset.crown === '1');
     const turns = new Map();
@@ -454,7 +542,8 @@ function previewData() {
   if (!pick.length) return null;
   const t = [31.2, 32.85, 34.1], top = pick.map((e, q) => ({ place: q + 1, name: e.name || 'Silkie ' + (q + 1), time: t[q].toFixed(2) + ' s', v: e.variety, wk: wearKey(e) }));
   const n = top[0].name, m = top[1] ? top[1].name : n;
-  return { top, close: false, race: raceNo + 1, sub: `${t[0].toFixed(2)} seconds over ${fmtFt(distM)}.`,
+  const prizes = prizeBook ? prizeBook.next() : null;
+  return { top, close: false, race: raceNo + 1, sub: `${t[0].toFixed(2)} seconds over ${fmtFt(distM)}.`, prizes,
     awards: [['Most time standing around', `${m}, 9.4 s`], ['Most easily distracted', `${n}, 6 interruptions`], ['Longest detour', `${m}, 7 inches the wrong way`], ['Most zoomies', `${n}, 2`], ['Bug hunter', `${m}, 3 bugs chased`], ['Mealworm magnet', `${n}, 2 trips to the mealworms`]] };
 }
 function paintPreview() {
@@ -466,8 +555,9 @@ function paintPreview() {
   chev.append(svgEl('path', { d: 'M3 7.5l3-3 3 3', stroke: 'currentColor', 'stroke-width': '1.8', fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
   arrow.append(chev); sp.append(wcEl('span', 'btn primary preview-again', 'Next race'), arrow); acts.append(sp);
   acts.append(wcEl('span', 'btn', 'Watch that one again'), wcEl('span', 'btn', 'Save card'));
-  inner.className = 'results wm wm-' + cardStyle;
+  inner.className = 'results wm wm-narrow wm-' + cardStyle;
   inner.replaceChildren(...buildDesign(cardStyle, D), acts);
+  fitPairs(inner);
   fitPreview();
 }
 function fitPreview() {

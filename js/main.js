@@ -149,8 +149,9 @@ sheet.addEventListener('submit', ev => {
   entries = kept.filter(Boolean); benched = []; pickId = null; pendingWinnerId = null; winners = []; cancelExit();
   if (!entries.length) { hueCount = 0; hueBase = Math.random() * 360; }
   raceNo = 0; tally = { made: 0, won: 0 };
+  resetPrizes();
   const made = r.names.map((name, i) => { if (kept[i]) return kept[i]; addEntry(); const e = entries[entries.length - 1]; e.name = name; return e; });
-  entries = made; entries.forEach((e, i) => { e.no = i + 1; e.wins = 0; delete e.sn; });
+  entries = made; entries.forEach((e, i) => { e.no = i + 1; e.wins = 0; e.rnd = 0; delete e.sn; });
   evenOdds = true; $('#optEven').checked = true; paintRaceType();
   try { localStorage.setItem('fluff-stakes-even', '1'); } catch (e) {   }
   showSheet(false);
@@ -491,7 +492,8 @@ function start(data) {
   const restore = (e, i) => {
     const t = [e.pace, e.focus, e.zoom].every(x => x >= 0 && x <= 1) ? e : rollTraits();
     return { id: nextId++, no: e.no > 0 ? e.no | 0 : i + 1, name: cutName(e.name), variety: typeof e.variety === 'string' ? e.variety : some(VARIETIES).k,
-      ws: e.ws != null ? e.ws : newWearSeed(), quirk: QUIRKS[e.quirk] ? e.quirk : some(QUIRK_KEYS), wins: e.wins | 0, pace: t.pace, focus: t.focus, zoom: t.zoom, sn: e.sn };
+      ws: e.ws != null ? e.ws : newWearSeed(), quirk: QUIRKS[e.quirk] ? e.quirk : some(QUIRK_KEYS), wins: e.wins | 0, pace: t.pace, focus: t.focus, zoom: t.zoom, sn: e.sn,
+      rnd: e.rnd === 0 || e.rnd === 1 ? e.rnd : undefined };
   };
   const savedList = a => Array.isArray(a) ? a.slice(0, MAX) : [];
   const kept = (saved ? savedList(saved.entries) : []).map((e, at) => ({ e, at })).filter(k => readable(k.e));

@@ -242,6 +242,7 @@ function finish() {
     winners.push({ name: nameOf(win.i), variety: e.variety, wk: wearKey(e), race: raceNo, time: win.time });
     if (season) scoreSeason(order); else pendingWinnerId = e.id;
     recordStats(order);
+    awardPrizes(order);
   }
   const margin = order[1] && order[1].done ? order[1].time - win.time : null;
   const best = (f) => race.chicks.reduce((a, c) => f(c) > f(a) ? c : a);

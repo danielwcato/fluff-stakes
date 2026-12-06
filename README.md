@@ -37,6 +37,7 @@ race chooses who is entered, and can start a new race or call one off.
 | `js/stats.js` | Starting a race, results, winners, records |
 | `js/` (the rest) | Drawing, the header, the menu, the race call, the winner card |
 | `fonts/` | The two fonts and their licences |
+| `img/` | The worn-ink picture for the winner card's OFFICIAL stamp |
 
 ## Running it yourself
 

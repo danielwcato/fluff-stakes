@@ -43,7 +43,7 @@ function paintStay() {
 
 const STARTER_NAMES = new Set(NAMES);
 const isStarterName = nm => { if (STARTER_NAMES.has(nm)) return true; const m = /^(.+) \d+$/.exec(nm); return !!m && STARTER_NAMES.has(m[1]); };
-const fieldMix = () => { const f = rosterNow(), n = f.length, r = f.filter(e => isStarterName(e.name)).length; return { n, r, mine: n - r }; };
+const fieldMix = () => { const f = rosterNow(), n = f.length, r = f.filter(e => e.rnd === 0 || e.rnd === 1 ? e.rnd === 1 : isStarterName(e.name)).length; return { n, r, mine: n - r }; };
 const fieldKey = () => entries.map(e => e.id).join(',');
 let setupOkKey = null;
 function paintSetup() {
@@ -64,10 +64,11 @@ function paintSetup() {
   const shown = [...per].slice(0, 3), left = [...per].slice(3).reduce((a, [, c]) => a + c, 0);
   $('#setupNames').textContent = shown.map(([nm, c]) => c > 1 ? `${nm} ×${c}` : nm).join(', ') + (left ? ` and ${left} more` : '');
   const set = seriesStarted();
-  $('#setupNote').textContent = set ? (f.mine === 0 ? 'The field is set for this series. To change it, start a new series or enter your own names.'
+  const note = set ? (f.mine === 0 ? 'The field is set for this series. To change it, start a new series or enter your own names.'
       : 'Your list is set for this series. Edit anyone in the Silkies tab, or enter a new list to start a new series.')
-    : f.mine === 0 ? 'Random silkies to get you started. Race them, change how many, or enter your own names.'
+    : f.mine === 0 ? ''
     : 'To add someone, press + and type the name at the bottom of your list. Edit anyone in the Silkies tab.';
+  $('#setupNote').textContent = note; $('#setupNote').hidden = !note;
   $('#more').setAttribute('aria-label', f.mine && !set ? 'Add a name at the bottom of your list' : 'One more silkie');
   $('#openEntries').textContent = f.mine === 0 ? 'Enter your names' : 'Edit your list';
 }

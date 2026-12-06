@@ -187,7 +187,7 @@ const newWearSeed = () => Math.floor(Math.random() * 1e9);
 const wearKey = e => e && e.ws != null ? 's' + e.ws : (e && e.variety) || '';
 function addEntry() {
   const no = entries.concat(benched).reduce((m, e) => Math.max(m, e.no || 0), 0) + 1;
-  entries.push(Object.assign({ id: nextId++, no, name: freeName(), variety: freeVariety(), ws: newWearSeed(), quirk: QUIRK_KEYS[Math.floor(Math.random() * QUIRK_KEYS.length)], wins: 0 }, rollTraits()));
+  entries.push(Object.assign({ id: nextId++, no, rnd: 1, name: freeName(), variety: freeVariety(), ws: newWearSeed(), quirk: QUIRK_KEYS[Math.floor(Math.random() * QUIRK_KEYS.length)], wins: 0 }, rollTraits()));
 }
 function newField(n) {
   entries = []; hueCount = 0; hueBase = Math.random() * 360; pickId = null;

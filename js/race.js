@@ -33,7 +33,7 @@ const TIPS = {
   lineUp: 'Walk everyone to the start line and wait there', lineAcross: 'Walk everyone into rows across the paddock, where every name can be read',
   shuffleMain: 'Give everyone a new lane at random: same silkies, new order', shuffleLanes: 'Give everyone a new lane at random: same silkies, new order',
   pause: 'Pause the race; press again to carry on', skip: 'Jump straight to the result', restart: 'Call this race off and walk everyone back; it does not count',
-  'tab-card': 'Race settings: distance, odds, winners and podium plates', 'tab-silkies': 'The field: names, how many, the participants and the live standings', 'tab-season': 'Winners, leaderboard, awards and totals',
+  'tab-card': 'Race settings: distance, odds, winners and podium plates', 'tab-silkies': 'The field: names, how many, the participants and the live standings', 'tab-season': 'Winners, leaderboard, awards and totals', 'tab-prizes': 'Prizes: what each race’s 1st, 2nd and 3rd place take home',
   menuClose: 'Close the menu',
   distM: 'Race distance in feet, 2 to 98', distS: 'How long the winner usually takes, in seconds; type a time and the distance follows',
   restartPanel: 'Call this race off and walk everyone back; it does not count (only during a race)', openEntries: 'Paste a list of names, one per line',
@@ -80,7 +80,7 @@ function buildCard() {
     sel.value = e.variety;
     li.querySelector('.quirk').textContent = QUIRKS[e.quirk].name;
     drawPortrait(cv, e.variety, 44, wearKey(e));
-    name.addEventListener('input', () => { e.name = name.value.trim(); save(); layout(); paintCard(); });
+    name.addEventListener('input', () => { e.name = name.value.trim(); e.rnd = 0; save(); layout(); paintCard(); });
     sel.addEventListener('change', () => { e.variety = sel.value; drawPortrait(cv, e.variety, 44, wearKey(e)); save(); });
     li.querySelector('.rm').addEventListener('click', () => {
       if (entries.length <= 2 || fieldLocked() || seriesStarted()) return;
@@ -129,6 +129,7 @@ function paintCard() {
     }
   }
   $('#lockNote').hidden = !locked;
+  syncPrizes();
   $('#restartPanel').disabled = phase !== 'racing' && phase !== 'countdown';
   $('#newSeries').disabled = locked;
   $('#cardTitle').textContent = phase === 'finished' ? 'Final order' : live ? 'Standings' : 'Race card';
@@ -271,6 +272,7 @@ function newSeries() {
     entries = entries.concat(benched).sort((a, b) => a.no - b.no); benched = [];
     for (const e of entries) { e.wins = 0; delete e.sn; }
     season = null; winners = []; raceNo = 0; tally = { made: 0, won: 0 };
+    resetPrizes();
     clearLog();
   }, toCard, .35);
 }
