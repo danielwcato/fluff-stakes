@@ -184,7 +184,6 @@ function askTwice(b, label, really, act) {
     setTimeout(() => { if (b.dataset.armed) { b.dataset.armed = ''; b.textContent = label; } }, 3500);
   });
 }
-askTwice($('#resetField'), 'Clear stats', 'Really clear all stats?', clearStats);
 function startFresh() {
   wiping = true;
   try {

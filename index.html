@@ -67,8 +67,8 @@
     <div class="tabs" role="tablist" aria-label="Race menu">
       <button class="tab" type="button" role="tab" id="tab-card" aria-controls="pane-card" aria-selected="true">Race</button>
       <button class="tab" type="button" role="tab" id="tab-silkies" aria-controls="pane-silkies" aria-selected="false" tabindex="-1">Silkies</button>
-      <button class="tab" type="button" role="tab" id="tab-season" aria-controls="pane-season" aria-selected="false" tabindex="-1">Stats</button>
       <button class="tab" type="button" role="tab" id="tab-prizes" aria-controls="pane-prizes" aria-selected="false" tabindex="-1">Prizes</button>
+      <button class="tab" type="button" role="tab" id="tab-season" aria-controls="pane-season" aria-selected="false" tabindex="-1">Stats</button>
       <button class="tab" type="button" role="tab" id="tab-settings" aria-controls="pane-settings" aria-selected="false" tabindex="-1">Settings</button>
     </div>
     <div class="tabs-bar" id="tabsBar" aria-hidden="true" hidden><span></span></div>
@@ -376,9 +376,7 @@
         <button class="btn small" type="button" id="restartPanel" disabled>Restart race</button>
         <p class="note">Calls off the race being run and walks everyone back; it doesn’t count. Only during a race.</p>
         <button class="btn small" type="button" id="newSeries">New series</button>
-        <p class="note">Same silkies: every winner comes back, the winners list clears, the prizes are up to be won again and races count from 1. Stats are kept. Asks twice.</p>
-        <button class="btn small danger" id="resetField" type="button">Clear stats</button>
-        <p class="note">Wipes the all-time Stats: leaderboard, Hall of fluff, records and totals. For a fresh start with the same silkies, use New series above. Asks twice.</p>
+        <p class="note">Same silkies: every winner comes back, the winners list clears, the prizes are up to be won again and races count from 1. The Stats are wiped too: leaderboard, Hall of fluff, records and totals. Asks twice.</p>
         <button class="btn small danger" id="startFresh" type="button">Start fresh</button>
         <p class="note">Puts everything back as on a first visit: silkies, winners, stats and settings. Asks twice.</p>              </div>
       </section>

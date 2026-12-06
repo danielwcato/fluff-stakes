@@ -46,9 +46,8 @@ const TIPS = {
   names1: 'Show every silkie’s name in the paddock', names0: 'Just a few names: the spotlit silkie, and the leader during a race', nos1: 'Show each silkie’s ID number on it', nos0: 'Hide the ID numbers',
   look: 'Light or dark colours; Auto follows your device', theme: 'Decorate the paddock: a season, a holiday, or by today’s date', scale: 'How big everything is on the screen',
   sound: 'Little peeps during the race',
-  resetField: 'Wipe the all-time Stats: leaderboard, awards, records and totals (asks first)',
   startFresh: 'Back to a first visit: forgets the silkies, winners, Stats and every setting on this device (asks first)',
-  newSeries: 'Start over with the same silkies: winners come back, the winners list clears, races count from 1; Stats are kept (asks first)',
+  newSeries: 'Start over with the same silkies: winners come back, the winners list clears, races count from 1, and the all-time Stats are wiped (asks first)',
   again: 'Start the next race', replay: 'Run that race again exactly as it happened; it does not count', saveCard: 'Save this card as a picture',
   againMore: 'More ways to go on: line up at the start or across the paddock', againLine: 'Walk everyone to the start line and wait there',
   againAcross: 'Walk everyone into rows across the paddock, where every name can be read',
@@ -264,6 +263,7 @@ function restartRace() {
   herdTo(null, toCard, .35);
 }
 function newSeries() {
+  clearStats();
   pendingWinnerId = null;
   if (exiting) lastPos.set(exiting.id, [exiting.x, exiting.y, S]);
   lineToField();
