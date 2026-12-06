@@ -373,7 +373,7 @@ if (IOS) {
 }
 for (const b of menuBtns) b.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
 $('#menuClose').addEventListener('click', () => setMenu(false));
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open') && gearMenu.hidden) setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open') && gearMenu.hidden && !aboutPop.open) setMenu(false); });
 document.addEventListener('pointerdown', e => {
   if (!menu.classList.contains('open') || menu.contains(e.target) || menuTab.contains(e.target) || menuBtns.some(b => b.contains(e.target))) return;
   if (raceFold.contains(e.target) || gearSplit.contains(e.target)) return;
@@ -403,10 +403,17 @@ function showTab(tab, focus) {
   if (tb.left < rb.left) row.scrollLeft -= rb.left - tb.left + 4;
   else if (tb.right > rb.right) row.scrollLeft += tb.right - rb.right + 4;
   fitTabsBar();
-  if (tab.id === 'tab-about') return;
   try { localStorage.setItem('fluff-stakes-tab', tab.id); } catch (e) {   }
 }
-function openAbout() { setMenu(true); showTab($('#tab-about'), true); }
+const aboutPop = $('#aboutPop');
+function openAbout() {
+  if (aboutPop.open) return;
+  const host = document.fullscreenElement || document.body;
+  if (aboutPop.parentNode !== host) host.append(aboutPop);
+  aboutPop.showModal();
+}
+$('#aboutX').addEventListener('click', () => aboutPop.close());
+aboutPop.addEventListener('click', e => { if (e.target === aboutPop) aboutPop.close(); });
 for (const t of tabs) {
   t.addEventListener('click', () => showTab(t));
   t.addEventListener('keydown', e => {
@@ -550,6 +557,7 @@ function setMini(on, keep) {
   if (!keep) try { localStorage.setItem('fluff-stakes-gear-mini', on ? '1' : '0'); } catch (e) {   }
 }
 gearMini.addEventListener('click', () => setMini(!gearMenu.classList.contains('mini')));
+$('#gearInfo').addEventListener('click', openAbout);
 let miniSaved = null;
 try { miniSaved = localStorage.getItem('fluff-stakes-gear-mini'); } catch (e) {   }
 if (miniSaved !== '0') setMini(true, true);
@@ -557,10 +565,10 @@ function refitGear() { if (!gearMenu.hidden) setGear(true); }
 window.addEventListener('resize', refitGear);
 new ResizeObserver(refitGear).observe(frameEl);
 document.addEventListener('click', e => {
-  if (gearMenu.hidden || gearSplit.contains(e.target)) return;
+  if (gearMenu.hidden || gearSplit.contains(e.target) || aboutPop.contains(e.target)) return;
   if (menu.contains(e.target) || menuTab.contains(e.target) || menuBtns.some(b => b.contains(e.target))) return;
   setGear(false);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !gearMenu.hidden) { setGear(false); gearBtn.focus(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !gearMenu.hidden && !aboutPop.open) { setGear(false); gearBtn.focus(); } });
 initHeader();
 initRaceTab();
