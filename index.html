@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Fluff Stakes: a silkie race.">
+<title>The Fluff Stakes</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script src="js/model.js" defer></script>
+<script src="js/state.js" defer></script>
+<script src="js/header.js" defer></script>
+<script src="js/race-tab.js" defer></script>
+<script src="js/draw-silkie.js" defer></script>
+<script src="js/themes.js" defer></script>
+<script src="js/silkie-cache.js" defer></script>
+<script src="js/paddock.js" defer></script>
+<script src="js/commentary.js" defer></script>
+<script src="js/race.js" defer></script>
+<script src="js/stats.js" defer></script>
+<script src="js/winner-card.js" defer></script>
+<script src="js/main.js" defer></script>
+<script src="js/welcome.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <button class="btn small menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu" title="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
+    <div class="mast-title">
+      <h1>The Fluff Stakes</h1>
+      <p class="credit">brought to you by <b>Cato’s Folly</b></p>
+    </div>
+    <div class="mast-right">
+      <div class="meta" id="meta"></div>
+      <div class="chat" id="chat"><button class="chat-head" id="chatToggle" type="button" aria-expanded="true" aria-controls="log">Race call <span id="chatTime"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ol class="log" id="log" aria-hidden="true"><li class="empty">Nothing has happened yet. Give it a second.</li></ol></div>
+    </div>
+  </header>
+
+  <div class="left">
+    <div class="frame" id="frame"><div class="mk" id="band"></div><canvas id="track" role="img" aria-label="Paddock with silkies racing from left to right"></canvas><section class="results" id="results" aria-live="polite" hidden></section>
+      <div class="race-btns" id="raceBtns">
+        <span class="btn small menu-btn bar-grip" title="Drag to move the buttons to the other corner" aria-hidden="true"><svg viewBox="0 0 10 18"><circle cx="3" cy="4" r="1.4" fill="currentColor"/><circle cx="7" cy="4" r="1.4" fill="currentColor"/><circle cx="3" cy="9" r="1.4" fill="currentColor"/><circle cx="7" cy="9" r="1.4" fill="currentColor"/><circle cx="3" cy="14" r="1.4" fill="currentColor"/><circle cx="7" cy="14" r="1.4" fill="currentColor"/></svg></span>
+        <button class="btn small race-fold" id="raceFold" type="button" aria-expanded="true" aria-label="Hide the race buttons" title="Hide the race buttons"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 3l3 3-3 3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="split" id="goSplit">
+          <button class="btn primary" id="go" type="button">Start race</button><button class="btn primary split-more" id="goMore" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="goMenu" aria-label="More ways to start" title="More ways to start"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.5l3-3 3 3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="split-menu" id="goMenu" role="menu" hidden>
+            <button type="button" role="menuitem" id="lineUp">Line up at the start<small id="lineUpNote">Everybody walks to the start line and waits there</small></button>
+            <button type="button" role="menuitem" id="lineAcross">Line up across the paddock<small id="lineAcrossNote">Everybody waits in rows across the paddock, every name readable</small></button>
+          </div>
+        </div>
+        <button class="btn" id="shuffleMain" type="button">Shuffle lanes</button>
+        <button class="btn" id="pause" type="button" hidden>Pause</button>
+        <button class="btn" id="skip" type="button" hidden>Skip to finish</button>
+        <button class="btn" id="restart" type="button" hidden>Restart race</button>
+        <div class="split" id="gearSplit">
+          <button class="btn small menu-btn" id="gearBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="gearMenu" aria-label="Settings"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.11 4.30L8.35 1.87L11.65 1.87L11.89 4.30L13.99 5.52L16.22 4.50L17.87 7.36L15.88 8.79L15.88 11.21L17.87 12.64L16.22 15.50L13.99 14.48L11.89 15.70L11.65 18.13L8.35 18.13L8.11 15.70L6.01 14.48L3.78 15.50L2.13 12.64L4.12 11.21L4.12 8.79L2.13 7.36L3.78 4.50L6.01 5.52Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" fill="none"/><circle cx="10" cy="10" r="2.5" stroke="currentColor" stroke-width="1.9" fill="none"/></svg></button>
+          <div class="gear-menu" id="gearMenu" role="dialog" aria-label="Settings" hidden>
+            <button class="gear-mini" id="gearMini" type="button" aria-pressed="false" aria-label="Compact settings" title="Make smaller"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="in" d="M6 3.5l4 4 4-4M6 16.5l4-4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path class="out" d="M6 7l4-4 4 4M6 13l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+            <section class="g-play">
+              <h3>Playback</h3>
+              <div class="ctl">
+              <div class="onoff">
+                <div class="seg" role="group" aria-label="Race speed">
+                  <span>Speed</span>
+                  <button class="btn small" type="button" id="sp1" data-speed="1" aria-pressed="true">1×</button>
+                  <button class="btn small" type="button" id="sp2" data-speed="2" aria-pressed="false">2×</button>
+                  <button class="btn small" type="button" id="sp4" data-speed="4" aria-pressed="false">4×</button>
+                </div>
+                <div class="seg" role="group" aria-label="Lite mode">
+                  <span>Lite mode</span>
+                  <button class="btn small" type="button" id="lite1" data-lite="1" aria-pressed="false">On</button>
+                  <button class="btn small" type="button" id="lite0" data-lite="0" aria-pressed="true">Off</button>
+                </div>
+              </div>
+              <p class="note">Turn on if races stutter or the page reloads by itself. Uses much less memory; silkies move a little less smoothly.</p>              </div>
+            </section>
+            <section class="g-look">
+              <h3>Look</h3>
+              <div class="ctl">
+              <div class="onoff">
+                <div class="seg" role="group" aria-label="Show all names">
+                  <span>Show all names</span>
+                  <button class="btn small" type="button" id="names1" data-names="1" aria-pressed="true">On</button>
+                  <button class="btn small" type="button" id="names0" data-names="0" aria-pressed="false">Off</button>
+                </div>
+                <div class="seg" role="group" aria-label="Show all silkie ID numbers">
+                  <span>Show all silkie ID #s</span>
+                  <button class="btn small" type="button" id="nos1" data-nos="1" aria-pressed="true">On</button>
+                  <button class="btn small" type="button" id="nos0" data-nos="0" aria-pressed="false">Off</button>
+                </div>
+              </div>
+              <div class="seg row">
+                <label for="look">Light/dark</label>
+                <select id="look">
+                  <option value="auto">Auto</option>
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </div>
+              <div class="seg row">
+                <label for="scale">Zoom</label>
+                <select id="scale">
+                  <option value="auto">Auto</option>
+                  <option value="0.75">75%</option>
+                  <option value="1">100%</option>
+                  <option value="1.25">125%</option>
+                  <option value="1.5">150%</option>
+                  <option value="2">200%</option>
+                  <option value="2.5">250%</option>
+                  <option value="3">300%</option>
+                </select>
+              </div>
+              </div>
+            </section>
+            <section class="g-sound">
+              <h3>Sound</h3>
+              <div class="ctl">
+              <button class="btn small" id="sound" type="button" aria-pressed="false">Peeps off</button>              </div>
+            </section>
+            <section class="g-over">
+              <h3>Start over</h3>
+              <div class="ctl">
+              <button class="btn small" type="button" id="restartPanel" disabled>Restart race</button>
+              <p class="note">Calls off the race being run and walks everyone back; it doesn’t count. Only during a race.</p>
+              <button class="btn small" type="button" id="newSeries">New series</button>
+              <p class="note">Same silkies: every winner comes back, the winners list clears and races count from 1. Stats are kept. Asks twice.</p>
+              <button class="btn small danger" id="resetField" type="button">Clear stats</button>
+              <p class="note">Wipes the all-time Stats: leaderboard, Hall of fluff, records and totals. For a fresh start with the same silkies, use New series above. Asks twice.</p>
+              <button class="btn small danger" id="startFresh" type="button">Start fresh</button>
+              <p class="note">Puts everything back as on a first visit: silkies, winners, stats and settings. Asks twice.</p>              </div>
+            </section>
+          </div>
+        </div>
+        <button class="btn small menu-btn" id="fsMenu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu" title="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
+        <button class="btn small menu-btn fs-corner" id="fsCorner" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+      </div>
+    </div>
+    <p class="call sr-only" id="call" aria-live="polite"></p>
+  </div>
+</div>
+
+<aside class="drawer" id="menu" aria-label="Race menu" inert>
+  <div class="drawer-head">
+    <div class="tabs-wrap">
+    <div class="tabs" role="tablist" aria-label="Race menu">
+      <button class="tab" type="button" role="tab" id="tab-card" aria-controls="pane-card" aria-selected="true">Race</button>
+      <button class="tab" type="button" role="tab" id="tab-silkies" aria-controls="pane-silkies" aria-selected="false" tabindex="-1">Silkies</button>
+      <button class="tab" type="button" role="tab" id="tab-season" aria-controls="pane-season" aria-selected="false" tabindex="-1">Stats</button>
+      <button class="tab" type="button" role="tab" id="tab-about" aria-controls="pane-about" aria-selected="false" tabindex="-1">About</button>
+    </div>
+    <div class="tabs-bar" id="tabsBar" aria-hidden="true" hidden><span></span></div>
+    </div>
+  </div>
+
+  <div class="pane" role="tabpanel" id="pane-card" aria-labelledby="tab-card">
+    <div class="save-note" id="saveNote" role="status" hidden><b>Not saving in this browser</b><p>Winners, stats and settings will be gone when you close the page. Private windows and full storage do this.</p></div>
+    <section class="panel" id="raceSet">
+      <div class="panel-head">
+        <h2>Race settings</h2>
+        <span class="lock-note" id="lockNote" hidden>Locked until the race is over</span>
+      </div>
+      <ol class="tl">
+        <li>
+          <h3 class="tl-when">Before the race</h3>
+          <div class="tl-item tl-add">
+            <h4>Set up your silkies</h4>
+            <div class="setup-card" id="setupCard">
+              <p class="setup-ok" id="setupOk" hidden></p>
+              <div class="setup-top"><b class="setup-n" id="setupN"></b><button class="setup-tag" id="setupTag" type="button" disabled>Random starters</button></div>
+              <div class="setup-faces" id="setupFaces"></div>
+              <p class="setup-names" id="setupNames"></p>
+            </div>
+            <p class="note" id="setupNote">Random silkies to get you started. Race them, change how many, or enter your own names.</p>
+            <div id="setup">
+              <div class="field-tools" id="tools">
+                <button class="btn small primary" type="button" id="openEntries" aria-expanded="false" aria-controls="sheet">Enter your names</button>
+                <div class="stepper">
+                  <label for="count">Silkies</label>
+                  <button class="btn small" type="button" id="less" aria-label="One fewer silkie">−</button>
+                  <input id="count" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+                  <button class="btn small" type="button" id="more" aria-label="One more silkie">+</button>
+                </div>
+              </div>
+              <form class="sheet" id="sheet" hidden>
+                <label for="entryText">Paste your list of names</label>
+                <p class="note">One name per line. Each line becomes a silkie. To give someone several silkies, repeat the name or write it like <b>Sam x5</b>.</p>
+                <textarea id="entryText" rows="9" spellcheck="false" autocomplete="off" placeholder="Sam&#10;Alex x3&#10;Jordan&#10;Sam"></textarea>
+                <p class="note" id="entryCount" aria-live="polite"></p>
+                <div class="actions">
+                  <button class="btn small primary" type="submit">Put them in the race</button>
+                  <button class="btn small" type="button" id="entryCancel">Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="tl-item">
+            <h4>Race distance</h4>
+            <div class="seg race-len">
+              <label for="distM" class="sr-only">Race distance</label>
+              <span class="len-grp"><span class="spin"><input id="distM" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Race distance in feet"><button class="spin-open" type="button" tabindex="-1" aria-label="Pick the feet"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5l4 4 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><div class="spin-drop" role="listbox" aria-label="Race distance in feet" hidden><div class="spin-wheel"></div><div class="spin-band"></div></div></span><span>ft</span>
+              <span class="spin"><input id="distI" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Race distance, inches over the feet"><button class="spin-open" type="button" tabindex="-1" aria-label="Pick the inches"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5l4 4 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><div class="spin-drop" role="listbox" aria-label="Race distance in inches" hidden><div class="spin-wheel"></div><div class="spin-band"></div></div></span><span>in</span></span>
+              <span class="len-grp"><span aria-hidden="true">≈</span>
+              <span class="spin"><input id="distMin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Typical race time, minutes"><button class="spin-open" type="button" tabindex="-1" aria-label="Pick the minutes"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5l4 4 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><div class="spin-drop" role="listbox" aria-label="Race distance in minutes" hidden><div class="spin-wheel"></div><div class="spin-band"></div></div></span><span>min</span>
+              <span class="spin"><input id="distS" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Typical race time, seconds over the minutes"><button class="spin-open" type="button" tabindex="-1" aria-label="Pick the seconds"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5l4 4 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><div class="spin-drop" role="listbox" aria-label="Race distance in seconds" hidden><div class="spin-wheel"></div><div class="spin-band"></div></div></span><span>s</span></span>
+            </div>
+            <p class="note">Enter a distance or a time; the other updates to match. The time is about how long the winner takes; luck can make a race shorter or longer. <span id="lenLimits"></span></p>
+          </div>
+          <div class="tl-item">
+            <h4>Race type</h4>
+            <div class="seg race-type" role="group" aria-label="Race type">
+              <button class="btn small" type="button" data-even="1" aria-pressed="true">Random</button>
+              <button class="btn small" type="button" data-even="0" aria-pressed="false" disabled>Attributes</button>
+            </div>
+            <p class="note" id="raceTypeNote">Every silkie has the same chance, so 5 silkies means 5 chances.</p>
+            <div class="opts" hidden><label for="optEven"><input type="checkbox" id="optEven" checked> Even odds: every silkie has the same chance, so 5 silkies means 5 chances</label></div>
+          </div>
+          <div class="tl-item">
+            <h4>Field design</h4>
+            <div class="seg card-pick hdr-pick" role="group" aria-label="Which header design runs along the top of the paddock">
+              <span>Style</span>
+              <button class="btn small" type="button" data-hdr="a" aria-pressed="false">Fence signs</button>
+              <button class="btn small" type="button" data-hdr="b" aria-pressed="false">County fair</button>
+              <button class="btn small" type="button" data-hdr="c" aria-pressed="false">Scoreboard</button>
+            </div>
+            <div class="pad-stage pad-row" role="group" aria-label="Paddock look">
+              <span class="pad-lbl">Paddock</span>
+              <button class="btn small pad-step" type="button" data-step="-1" aria-label="Previous paddock look"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+              <button class="pad-name" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Paddock look: pick from a list"><span data-pad="auto"></span><span data-pad="plain"></span><span data-pad="spring"></span><span data-pad="summer"></span><span data-pad="autumn"></span><span data-pad="winter"></span><span data-pad="easter"></span><span data-pad="halloween"></span><span data-pad="thanksgiving"></span><span data-pad="christmas"></span><svg class="pad-caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5l4 4 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+              <button class="btn small pad-step" type="button" data-step="1" aria-label="Next paddock look"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+              <div class="pad-drop" role="listbox" aria-label="Paddock look" hidden></div>
+              <div class="seg row" hidden>
+                <label for="theme">Paddock</label>
+                <select id="theme">
+                  <option value="auto">By date</option>
+                  <option value="plain">Plain</option>
+                  <optgroup label="Seasons">
+                    <option value="spring">Spring</option>
+                    <option value="summer">Summer</option>
+                    <option value="autumn">Autumn</option>
+                    <option value="winter">Winter</option>
+                  </optgroup>
+                  <optgroup label="Holidays">
+                    <option value="easter">Easter</option>
+                    <option value="halloween">Halloween</option>
+                    <option value="thanksgiving">Thanksgiving</option>
+                    <option value="christmas">Christmas</option>
+                  </optgroup>
+                </select>
+              </div>
+            </div>
+            <p class="note">Style sets the scenery along with the scoreboard. By date matches the season or holiday.</p>
+          </div>
+        </li>
+        <li>
+          <h3 class="tl-when">During the race</h3>
+          <div class="tl-item">
+            <h4>Podium plates</h4>
+            <p class="note">How many top places get plates and are on the winner card.</p>
+            <div class="seg plates-show" role="group" aria-label="How many places get a podium plate">
+              <span>Places</span>
+              <button class="btn small" type="button" id="plates1" data-plates="1" aria-pressed="false">1st</button>
+              <button class="btn small" type="button" id="plates2" data-plates="2" aria-pressed="false">Top 2</button>
+              <button class="btn small" type="button" id="plates3" data-plates="3" aria-pressed="true">Top 3</button>
+            </div>
+            <p class="note" id="platesNote">The leaders wear plates as they run, changing hands as the lead does, and keep them from the finish line on.</p>
+            <div class="pad-stage plates-stage" role="group" aria-label="When the plates show">
+              <div class="plates-pic" id="platesPic" aria-hidden="true"><canvas></canvas></div>
+              <button class="btn small pad-step" type="button" data-pp-step="-1" aria-label="Previous: when the plates show"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+              <span class="pad-name" aria-live="polite"><span data-pp="off">Off</span><span data-pp="both" class="on">Whole race</span><span data-pp="finish">At the finish only</span></span>
+              <button class="btn small pad-step" type="button" data-pp-step="1" aria-label="Next: when the plates show"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+            </div>
+          </div>
+        </li>
+        <li>
+          <h3 class="tl-when">At the finish</h3>
+          <div class="tl-item">
+            <h4>Winner card</h4>
+            <div class="seg card-pick" role="group" aria-label="Which winner card pops up after a race">
+              <button class="btn small" type="button" id="cardA" data-card="a" aria-pressed="true">Rosette</button>
+              <button class="btn small" type="button" id="cardB" data-card="b" aria-pressed="false">Podium</button>
+              <button class="btn small" type="button" id="cardC" data-card="c" aria-pressed="false">Photo finish</button>
+            </div>
+            <div class="card-preview" id="cardPreview" aria-hidden="true" inert><div></div></div>
+            <p class="note phone-note">The card preview isn’t available on small screens, like phones held upright.</p>
+          </div>
+        </li>
+        <li>
+          <h3 class="tl-when">Before the next race</h3>
+          <div class="tl-item">
+            <h4>1st place winner</h4>
+            <div class="seg win-stay" role="group" aria-label="After the race, the winner">
+              <button class="btn small" type="button" data-leave="1" aria-pressed="true">Leaves the field</button>
+              <button class="btn small" type="button" data-leave="0" aria-pressed="false">Stays</button>
+              <label for="optRemove" hidden><input type="checkbox" id="optRemove" checked> The winner leaves the field after each race</label>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </div>
+
+  <div class="pane" role="tabpanel" id="pane-silkies" aria-labelledby="tab-silkies" hidden>
+    <section class="panel" id="card">
+      <div class="panel-head">
+        <h2 id="cardTitle">Race card</h2>
+      </div>
+      <p class="note">Who’s racing. Set up your silkies in the Race tab, then edit anyone here. During a race the list shows the standings.</p>
+      <p class="note" id="cardNote"></p>
+      <div class="list-head">
+        <button class="list-toggle" id="listToggle" type="button" aria-expanded="true" aria-controls="entries"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Participants <span id="listCount"></span></button>
+        <input type="search" id="listSearch" placeholder="Find a name or number" aria-label="Find a participant by name or number" autocomplete="off" spellcheck="false">
+      </div>
+      <p class="note" id="listNone" hidden>Nobody matches that.</p>
+      <ol class="entries" id="entries"></ol>
+    </section>
+  </div>
+
+  <div class="pane" role="tabpanel" id="pane-season" aria-labelledby="tab-season" hidden>
+    <section class="panel" id="winnersPanel">
+      <h2><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="winnersPanel-body"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Winners so far</span></button></h2>
+      <div class="sec-body" id="winnersPanel-body">
+        <ol class="winners" id="winners"></ol>
+      </div>
+    </section>
+    <section class="panel" id="statsNums">
+      <h2><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="statsNums-body"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>At a glance</span></button></h2>
+      <div class="sec-body" id="statsNums-body">
+        <p class="note" id="statsNone">No races yet. The stats start with the first race and are kept between visits, by silkie name.</p>
+        <dl class="awards tiles" id="statsTiles"></dl>
+      </div>
+    </section>
+    <section class="panel" id="statsBoard">
+      <h2><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="statsBoard-body"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Leaderboard</span></button></h2>
+      <div class="sec-body" id="statsBoard-body">
+        <p class="note">The top three of every silkie that has raced, by wins, then top-three finishes, then Beat: the share of the field it usually finishes ahead of.</p>
+        <input type="search" id="boardSearch" placeholder="Find a silkie" aria-label="Find a silkie on the leaderboard by name" autocomplete="off" spellcheck="false">
+        <p class="note" id="boardNone" hidden>Nobody on the leaderboard matches that.</p>
+        <div class="tablewrap">
+          <table class="season" id="boardTable">
+            <thead><tr><th class="num">#</th><th>Silkie</th><th class="num">Races</th><th class="num">Wins</th><th class="num" title="First, second or third">Top 3</th><th class="num" title="On average, the share of the field this silkie finished ahead of">Beat</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="board-more" id="boardMore" hidden><button class="more-btn" type="button" id="boardMoreBtn"></button> <button class="more-btn" type="button" id="boardLess">show less</button></p>
+        <div class="board-export"><button class="btn small" type="button" id="statsCsv">Download stats (CSV)</button><span class="note" id="csvNote" aria-live="polite"></span></div>
+      </div>
+    </section>
+    <section class="panel" id="statsFun">
+      <h2><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="statsFun-body"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Hall of fluff</span></button></h2>
+      <div class="sec-body" id="statsFun-body">
+        <p class="note">Career records across every race, for the things that matter.</p>
+        <dl class="awards" id="funList"></dl>
+      </div>
+    </section>
+    <section class="panel" id="statsTotals">
+      <h2><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="statsTotals-body"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paddock totals</span></button></h2>
+      <div class="sec-body" id="statsTotals-body">
+        <dl class="awards" id="totalsList"></dl>
+      </div>
+    </section>
+  </div>
+
+  <div class="pane" role="tabpanel" id="pane-about" aria-labelledby="tab-about" hidden>
+    <section class="panel" id="aboutWho">
+      <h2>About</h2>
+      <p class="note">The Fluff Stakes is a silkie race from Cato’s Folly.</p>
+      <p class="about-links"><a class="btn small" id="aboutFb" href="https://www.facebook.com/catosfolly/" target="_blank" rel="noopener noreferrer">Cato’s Folly on Facebook<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5L3 9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+    </section>
+    <section class="panel" id="aboutDraw">
+      <h2>How a winner is picked</h2>
+      <ul class="about-list">
+        <li>Every silkie has the same chance of winning.</li>
+        <li>When a race starts, your browser’s secure random generator draws one number. That number decides the whole race, start to finish.</li>
+        <li>A replay shows the same race again from the same number.</li>
+      </ul>
+    </section>
+    <section class="panel" id="aboutCode">
+      <h2>Source code</h2>
+      <p class="note">The code that runs the race is public, so anyone can check how winners are picked.</p>
+      <p class="about-links"><a class="btn small" id="aboutSrc" href="https://github.com/danielwcato/fluff-stakes" target="_blank" rel="noopener noreferrer">Source code on GitHub<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5L3 9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+    </section>
+  </div>
+
+</aside>
+<button class="menu-tab" id="menuClose" type="button" aria-label="Close the menu"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 3L4.5 6l3 3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<template id="tpl-entry"><span class="pos"></span><canvas width="44" height="44" aria-hidden="true"></canvas>
+      <input class="name" id="name-" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Name of silkie ">
+      <span class="odds"><b>–</b><i></i></span>
+      <button class="rm" type="button" id="rm-" aria-label="Remove this silkie" title="Take this silkie out of the race">×</button>
+      <div class="sub"><select id="var-" aria-label="Colour" title="This silkie’s colour"></select><span class="quirk"></span><span class="status"></span><span class="no" hidden></span><span class="dup" hidden></span><span class="wins" hidden></span></div>
+      <div class="traits"><span class="trait">Pace <span class="pips"></span></span><span class="trait">Focus <span class="pips"></span></span><span class="trait">Zoomies <span class="pips"></span></span></div></template>
+<template id="tpl-results"><div><h2></h2><p class="sub"></p></div><ol class="podium"></ol><dl class="awards"></dl></template>
+<template id="tpl-results-actions"><div class="actions"><div class="split res-split"><button class="btn primary" type="button" id="again">Next race</button><button class="btn primary split-more" id="againMore" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="againMenu" aria-label="More ways to go on"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.5l3-3 3 3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="split-menu" id="againMenu" role="menu" hidden>
+        <button type="button" role="menuitem" id="againLine">Line up at the start<small>Everybody walks to the start line and waits there</small></button>
+        <button type="button" role="menuitem" id="againAcross">Line up across the paddock<small>Everybody waits in rows across the paddock, every name readable</small></button>
+      </div></div><button class="btn" type="button" id="replay">Watch that one again</button><button class="btn" type="button" id="saveCard" hidden>Save card</button></div></template>
+<template id="tpl-fs-in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></template>
+<template id="tpl-fs-out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></template>
+</body>
+</html>
