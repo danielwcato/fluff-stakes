@@ -374,10 +374,10 @@ if (IOS) {
 }
 for (const b of menuBtns) b.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
 $('#menuClose').addEventListener('click', () => setMenu(false));
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open') && gearMenu.hidden && !aboutPop.open) setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open') && !aboutPop.open) setMenu(false); });
 document.addEventListener('pointerdown', e => {
   if (!menu.classList.contains('open') || menu.contains(e.target) || menuTab.contains(e.target) || menuBtns.some(b => b.contains(e.target))) return;
-  if (raceFold.contains(e.target) || gearSplit.contains(e.target)) return;
+  if (raceFold.contains(e.target)) return;
   if (raceBtnsEl.contains(e.target)) { addEventListener('pointerup', () => setTimeout(() => setMenu(false), 0), { once: true }); return; }
   setMenu(false);
 }, true);
@@ -425,7 +425,7 @@ for (const t of tabs) {
 try { const last = document.getElementById(localStorage.getItem('fluff-stakes-tab') || ''); if (tabs.includes(last)) showTab(last); } catch (e) {   }
 
 fsCorner.addEventListener('click', () => {
-  setMenu(false); setGear(false);
+  setMenu(false);
   if (document.fullscreenElement) document.exitFullscreen();
   else frameEl.requestFullscreen().catch(() => { fsCorner.hidden = true; });
 });
@@ -525,7 +525,7 @@ function start(data) {
   if (lookPref !== 'auto') document.documentElement.setAttribute('data-look', lookPref);
   try { allNames = localStorage.getItem('fluff-stakes-names') !== '0'; } catch (e) {   }
   paintNames();
-  try { showNos = localStorage.getItem('fluff-stakes-numbers') !== '0'; } catch (e) {   }
+  try { showNos = localStorage.getItem('fluff-stakes-numbers') === '1'; } catch (e) {   }
   try { liteDraw = localStorage.getItem('fluff-stakes-lite') === '1'; } catch (e) {   }
   applyLite();
   try { const d = parseFloat(localStorage.getItem('fluff-stakes-distance')); if (d >= .5 && d <= 30) distM = clamp(Math.round(d / INCH), FT_MIN * 12, FT_MAX * 12) * INCH; } catch (e) {   }
@@ -540,18 +540,7 @@ function start(data) {
 }
 start({});
 
-const gearSplit = $('#gearSplit'), gearBtn = $('#gearBtn'), gearMenu = $('#gearMenu');
-function setGear(open) {
-  if (open) {
-    const b = raceBtnsEl.getBoundingClientRect(), small = matchMedia('(max-width: 700px), (max-height: 520px)').matches;
-    const top = small ? 8 : frameEl.getBoundingClientRect().top + 12 * ui;
-    gearMenu.style.setProperty('--gear-max', Math.max(140, b.top - 8 * ui - top) + 'px');
-    gearMenu.style.setProperty('--gear-bottom', (window.innerHeight - b.top + 8 * ui) + 'px');
-    gearMenu.style.setProperty('--gear-right', Math.max(8, document.documentElement.clientWidth - b.right) + 'px');
-  }
-  gearMenu.hidden = !open; gearBtn.setAttribute('aria-expanded', open);
-}
-gearBtn.addEventListener('click', () => setGear(gearMenu.hidden));
+const gearMenu = $('#gearMenu');
 const gearMini = $('#gearMini');
 function setMini(on, keep) {
   gearMenu.classList.toggle('mini', on); gearMini.setAttribute('aria-pressed', on);
@@ -563,14 +552,5 @@ $('#gearInfo').addEventListener('click', openAbout);
 let miniSaved = null;
 try { miniSaved = localStorage.getItem('fluff-stakes-gear-mini'); } catch (e) {   }
 if (miniSaved !== '0') setMini(true, true);
-function refitGear() { if (!gearMenu.hidden) setGear(true); }
-window.addEventListener('resize', refitGear);
-new ResizeObserver(refitGear).observe(frameEl);
-document.addEventListener('click', e => {
-  if (gearMenu.hidden || gearSplit.contains(e.target) || aboutPop.contains(e.target)) return;
-  if (menu.contains(e.target) || menuTab.contains(e.target) || menuBtns.some(b => b.contains(e.target))) return;
-  setGear(false);
-});
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !gearMenu.hidden && !aboutPop.open) { setGear(false); gearBtn.focus(); } });
 initHeader();
 initRaceTab();

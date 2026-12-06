@@ -498,7 +498,7 @@ function initBarDrag() {
   const bar = raceBtnsEl;
   let d = null;
   bar.addEventListener('pointerdown', e => {
-    if (!barCorner() || e.button !== 0 || e.target.closest('.gear-menu, .split-menu')) return;
+    if (!barCorner() || e.button !== 0 || e.target.closest('.split-menu')) return;
     d = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, r: bar.getBoundingClientRect() };
   });
   addEventListener('pointermove', e => {
@@ -507,7 +507,7 @@ function initBarDrag() {
     if (!d.on) {
       if (Math.hypot(dx, dy) < 10) return;
       d.on = true; bar.classList.add('dragging');
-      setGear(false); const gm = document.querySelector('#goMenu'); if (!gm.hidden) { gm.hidden = true; document.querySelector('#goMore').setAttribute('aria-expanded', 'false'); }
+      const gm = document.querySelector('#goMenu'); if (!gm.hidden) { gm.hidden = true; document.querySelector('#goMore').setAttribute('aria-expanded', 'false'); }
     }
     const f = canvas.getBoundingClientRect();
     dx = clamp(dx, f.left + 4 - d.r.left, f.right - 4 - d.r.right); dy = clamp(dy, f.top + 4 - d.r.top, f.bottom - 4 - d.r.bottom);

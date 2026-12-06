@@ -27,13 +27,13 @@ function pips(box, x) {
   box.append(...[1, 2, 3, 4, 5].map(q => mkEl('u', [], q <= on ? 'on' : '')));
 }
 const TIPS = {
-  menuBtn: 'Menu: race settings, silkies and stats', fsMenu: 'Menu: race settings, silkies and stats', gearBtn: 'Settings: speed, look, sound and starting over', gearInfo: 'About The Fluff Stakes',
+  menuBtn: 'Menu: race settings, silkies, stats, prizes and settings', fsMenu: 'Menu: race settings, silkies, stats, prizes and settings', gearInfo: 'About The Fluff Stakes',
   chatToggle: 'Show or hide the race call',
   go: 'Start the race (after a race, the next one)', goMore: 'More ways to start: line up at the start or across the paddock',
   lineUp: 'Walk everyone to the start line and wait there', lineAcross: 'Walk everyone into rows across the paddock, where every name can be read',
   shuffleMain: 'Give everyone a new lane at random: same silkies, new order', shuffleLanes: 'Give everyone a new lane at random: same silkies, new order',
   pause: 'Pause the race; press again to carry on', skip: 'Jump straight to the result', restart: 'Call this race off and walk everyone back; it does not count',
-  'tab-card': 'Race settings: distance, odds, winners and podium plates', 'tab-silkies': 'The field: names, how many, the participants and the live standings', 'tab-season': 'Winners, leaderboard, awards and totals', 'tab-prizes': 'Prizes: what each race’s 1st, 2nd and 3rd place take home',
+  'tab-card': 'Race settings: distance, odds, winners and podium plates', 'tab-silkies': 'The field: names, how many, the participants and the live standings', 'tab-season': 'Winners, leaderboard, awards and totals', 'tab-prizes': 'Prizes: what each race’s 1st, 2nd and 3rd place take home', 'tab-settings': 'Settings: speed, look, sound and starting over',
   menuClose: 'Close the menu',
   distM: 'Race distance in feet, 2 to 98', distS: 'How long the winner usually takes, in seconds; type a time and the distance follows',
   restartPanel: 'Call this race off and walk everyone back; it does not count (only during a race)', openEntries: 'Paste a list of names, one per line',

@@ -34,7 +34,7 @@ function showWelcome() {
     h,
     mkEl('ol', [
       wlStep(1, 'Enter your names', 'Paste a list, one name per line. Each name gets a silkie.'),
-      wlStep(2, 'Set up your race', 'Pick the distance, the race type and the look in the ☰ menu.'),
+      wlStep(2, 'Set up your race', 'Pick the distance, the race type and the look in the gear menu.'),
       wlStep(3, 'Press Start race', 'Watch them run and see who wins.'),
     ], 'wl-steps'),
     mkEl('div', [names, watch], 'wl-acts'),

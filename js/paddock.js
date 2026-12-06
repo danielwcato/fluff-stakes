@@ -2,7 +2,7 @@
 const canvas = $('#track'), g0 = canvas.getContext('2d'), frameEl = $('#frame');
 let g = g0;
 let W = 0, H = 0, dpr = 1, S = 40, gap = 0, firstFeet = 0, x0 = 0, xf = 0, showAll = true, col = {}, tufts = [], decor = [];
-let allNames = true, showNos = true, crowd = false;
+let allNames = true, showNos = false, crowd = false;
 let slant = 0;
 let form = null;
 const raceBtnsEl = $('#raceBtns');
