@@ -345,9 +345,9 @@ function syncControls() {
   goMore.disabled = entries.length < 2; setGoMenu(false);
   goBtn.textContent = phase !== 'finished' ? 'Start race' : season && season.over ? 'New season' : 'Next race';
   goBtn.disabled = entries.length < 2;
-  pauseBtn.hidden = phase !== 'racing'; pauseBtn.textContent = paused ? 'Resume' : 'Pause';
-  skipBtn.hidden = phase !== 'racing';
-  restartBtn.hidden = phase !== 'racing';
+  const soon = phase === 'countdown' || (phase === 'herd' && !!herd && herd.toRace);
+  for (const b of [pauseBtn, skipBtn, restartBtn]) { b.hidden = phase !== 'racing' && !soon; b.disabled = phase !== 'racing'; }
+  pauseBtn.textContent = paused ? 'Resume' : 'Pause';
   shuffleBtn.hidden = phase !== 'card' && phase !== 'finished'; shuffleBtn.disabled = entries.length < 2;
   $('.wrap').classList.add('show-chat');
 }

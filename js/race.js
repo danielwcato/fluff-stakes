@@ -222,7 +222,7 @@ function settleWinner() {
   return { id, variety: e.variety, wk: wearKey(e), from: lastPos.get(id) || [W, H / 2], name: e.name || 'Silkie ' + (i + 1), no: e.no,
     plate: phase === 'finished' && platesN > 0 && (plates === 'finish' || plates === 'both') };
 }
-function herdTo(mutate, then, swirl, to) {
+function herdTo(mutate, then, swirl, to, toRace) {
   cardSpotsToPaddock();
   const from = new Map(lastPos), leaving = settleWinner();
   if (to) waitAt = to;
@@ -233,7 +233,7 @@ function herdTo(mutate, then, swirl, to) {
   if (leaving) startExit(leaving);
   if (reduceMotion) { then(); if (leaving) callEl.textContent = exitText; return; }
   phase = 'herd';
-  herd = { t: 0, dur: swirl > .6 ? 2.8 : 1.5, from, then, swirl, toGrid: inGrid(), salt: Math.floor(Math.random() * 1000) };
+  herd = { t: 0, dur: swirl > .6 ? 2.8 : 1.5, from, then, swirl, toGrid: inGrid(), salt: Math.floor(Math.random() * 1000), toRace: !!toRace };
   if (!leaving) { headImp = 0; callEl.textContent = swirl > .6 ? 'Everybody find a new spot.' : 'Back to the start, please.'; }
   syncControls(); paintCard(); paintOdds(); paintMeta(); paintWinners(); paintSeason();
 }
@@ -288,7 +288,7 @@ function lineAcross() {
 }
 function nextRace() {
   if (phase === 'finished' && season && season.over) herdTo(resetSeason, toCard, .35);
-  else if (phase === 'finished') herdTo(null, () => begin(false), .35, 'line');
+  else if (phase === 'finished') herdTo(null, () => begin(false), .35, 'line', true);
   else if (phase === 'card') begin(false);
 }
 
