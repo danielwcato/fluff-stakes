@@ -572,10 +572,14 @@ function fitPreview() {
 function setCard(d) {
   cardStyle = d;
   try { localStorage.setItem('fluff-stakes-card', d); } catch (e) {   }
-  for (const b of document.querySelectorAll('[data-card]')) b.setAttribute('aria-pressed', String(b.dataset.card === d));
+  for (const x of document.querySelectorAll('[data-wc]')) x.classList.toggle('on', x.dataset.wc === d);
   if (cardData && !resultsEl.hidden) renderCard(); else paintPreview();
 }
-for (const b of document.querySelectorAll('[data-card]')) b.addEventListener('click', () => setCard(b.dataset.card));
+const WC_ORDER = ['a', 'b', 'c'];
+for (const b of document.querySelectorAll('[data-wc-step]')) b.addEventListener('click', () => {
+  const i = WC_ORDER.indexOf(cardStyle), n = WC_ORDER.length;
+  setCard(WC_ORDER[(i + +b.dataset.wcStep + n) % n]);
+});
 function cardShowChanged() {
   if (!cardData || resultsEl.hidden) { paintPreview(); return; }
   renderCard();
