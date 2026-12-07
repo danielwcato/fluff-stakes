@@ -171,12 +171,23 @@ const padMerged = () => { const t = themeForDate(new Date()); return PAD_HOLIDAY
 const padShown = () => themePref === padMerged() ? 'auto' : themePref;
 function initPicker() {
   for (const b of document.querySelectorAll('[data-hdr]')) b.addEventListener('click', () => setHeader(b.dataset.hdr));
-  for (const b of document.querySelectorAll('.pad-row > .pad-step')) b.addEventListener('click', () => {
+  for (const b of document.querySelectorAll('.pad-row > .pad-step[data-step]')) b.addEventListener('click', () => {
     const order = PAD_ORDER.filter(k => k !== padMerged()), dir = +b.dataset.step, i = order.indexOf(padShown());
     const k = order[(i + dir + order.length) % order.length];
     themeSel.value = k; themeSel.dispatchEvent(new Event('change'));
   });
-  initPadDrop();
+  initPadDrop($('.pad-row:not(.card-stage)'), {
+    build: (drop, opt) => {
+      const skip = padMerged();
+      for (const ch of themeSel.children) {
+        const items = ch.tagName === 'OPTGROUP' ? [...ch.children] : [ch];
+        if (ch.tagName === 'OPTGROUP') drop.append(mkN('div', 'pad-grp', ch.label));
+        for (const o of items) if (o.value !== skip) drop.append(opt(padName(o.value), o.value));
+      }
+    },
+    cur: padShown,
+    pick: k => { themeSel.value = k; themeSel.dispatchEvent(new Event('change')); },
+  });
   themeSel.addEventListener('change', () => { paintPad(); paintHdrPreviewSoon(); });
   paintPad();
   new ResizeObserver(hdrWrap).observe($('.hdr-pick'));
@@ -184,8 +195,8 @@ function initPicker() {
   new ResizeObserver(() => { const w = $('#hdrPreview').clientWidth; if (w && w !== prevW) { prevW = w; paintHdrPreviewSoon(); } else if (!w) prevW = 0; }).observe($('#hdrPreview'));
   window.addEventListener('resize', paintHdrPreviewSoon);
 }
-function initPadDrop() {
-  const row = $('.pad-row'), pill = row.querySelector('.pad-name'), drop = row.querySelector('.pad-drop');
+function initPadDrop(row, { build, cur, pick }) {
+  const pill = row.querySelector('.pad-name'), drop = row.querySelector('.pad-drop');
   const opts = () => [...drop.querySelectorAll('.pad-opt')];
   const close = focus => {
     if (drop.hidden) return;
@@ -193,18 +204,13 @@ function initPadDrop() {
     if (focus) pill.focus();
   };
   const open = () => {
-    const skip = padMerged(), cur = padShown();
+    const now = cur();
     drop.replaceChildren();
-    for (const ch of themeSel.children) {
-      const items = ch.tagName === 'OPTGROUP' ? [...ch.children] : [ch];
-      if (ch.tagName === 'OPTGROUP') drop.append(mkN('div', 'pad-grp', ch.label));
-      for (const o of items) {
-        if (o.value === skip) continue;
-        const b = mkN('button', 'pad-opt', padName(o.value)); b.type = 'button'; b.dataset.pad = o.value;
-        b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(o.value === cur));
-        drop.append(b);
-      }
-    }
+    build(drop, (label, v) => {
+      const b = mkN('button', 'pad-opt', label); b.type = 'button'; b.dataset.v = v;
+      b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(v === now));
+      return b;
+    });
     drop.hidden = false; row.classList.add('open'); pill.setAttribute('aria-expanded', 'true');
     drop.style.left = (pill.getBoundingClientRect().left - row.getBoundingClientRect().left) + 'px'; drop.style.minWidth = pill.offsetWidth + 'px';
     drop.classList.remove('up'); drop.style.maxHeight = '';
@@ -221,7 +227,7 @@ function initPadDrop() {
   drop.addEventListener('click', e => {
     const b = e.target.closest('.pad-opt'); if (!b) return;
     close(true);
-    if (b.dataset.pad !== padShown()) { themeSel.value = b.dataset.pad; themeSel.dispatchEvent(new Event('change')); }
+    if (b.dataset.v !== cur()) pick(b.dataset.v);
   });
   drop.addEventListener('keydown', e => {
     const list = opts(), i = list.indexOf(document.activeElement);

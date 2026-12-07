@@ -1230,7 +1230,8 @@ html[data-band] #raceSet .tl .tl-item::before { content: ''; position: absolute;
 .pad-stage > .pad-step[data-pp-step="-1"] { left: calc(6px * var(--u)); }
 .pad-stage > .pad-step[data-pp-step="1"] { right: calc(6px * var(--u)); }
 #raceSet .tl .plates-stage { width: 100%; }
-.pad-stage.card-stage { padding-bottom: calc(36px * var(--u)); }
+.card-stage > .card-preview .results > .actions { visibility: hidden; }
+.card-preview.preview-big .results > .actions { display: none; }
 .pad-stage > .pad-step[data-wc-step="-1"] { left: calc(6px * var(--u)); }
 .pad-stage > .pad-step[data-wc-step="1"] { right: calc(6px * var(--u)); }
 

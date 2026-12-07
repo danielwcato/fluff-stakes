@@ -580,6 +580,11 @@ for (const b of document.querySelectorAll('[data-wc-step]')) b.addEventListener(
   const i = WC_ORDER.indexOf(cardStyle), n = WC_ORDER.length;
   setCard(WC_ORDER[(i + +b.dataset.wcStep + n) % n]);
 });
+initPadDrop($('.card-stage'), {
+  build: (drop, opt) => { for (const x of document.querySelectorAll('.card-stage .pad-name > [data-wc]')) drop.append(opt(x.textContent, x.dataset.wc)); },
+  cur: () => cardStyle,
+  pick: setCard,
+});
 function cardShowChanged() {
   if (!cardData || resultsEl.hidden) { paintPreview(); return; }
   renderCard();

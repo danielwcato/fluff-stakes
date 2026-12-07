@@ -212,11 +212,12 @@
           <div class="tl-body" id="tlFinish">
           <div class="tl-item">
             <h4>Winner card</h4>
-            <div class="pad-stage card-stage" role="group" aria-label="Which winner card pops up after a race">
+            <div class="pad-stage pad-row pad-pic card-stage" role="group" aria-label="Which winner card pops up after a race">
               <div class="card-preview" id="cardPreview" aria-hidden="true" inert><div></div></div>
               <button class="btn small pad-step" type="button" data-wc-step="-1" aria-label="Previous winner card"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
-              <span class="pad-name" aria-live="polite"><span id="cardA" data-wc="a" class="on">Rosette</span><span id="cardB" data-wc="b">Podium</span><span id="cardC" data-wc="c">Photo finish</span></span>
+              <button class="pad-name" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Winner card: pick from a list"><span id="cardA" data-wc="a" class="on">Rosette</span><span id="cardB" data-wc="b">Podium</span><span id="cardC" data-wc="c">Photo finish</span><svg class="pad-caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5l4 4 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
               <button class="btn small pad-step" type="button" data-wc-step="1" aria-label="Next winner card"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+              <div class="pad-drop" role="listbox" aria-label="Winner card" hidden></div>
             </div>
             <p class="note phone-note">The card preview isn’t available on small screens, like phones held upright.</p>
           </div>
