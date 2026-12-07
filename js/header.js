@@ -287,9 +287,8 @@ function paintHdrPreview() {
 const ftIn = cm => { let inch = Math.round(cm / 2.54); if (inch < 12) return inch + ' in'; const f = Math.floor(inch / 12); inch -= f * 12; return f + ' ft' + (inch ? ' ' + inch + ' in' : ''); };
 function mkData() {
   const live = (phase === 'racing' || phase === 'finished') && race && race.chicks && race.chicks.length === entries.length;
-  const pend = leavingWinner();
-  const upNext = phase === 'card' || phase === 'herd';
-  const d = { race: String(upNext ? raceNo + 1 : raceNo), status: BAND_STATUS[phase] || '', started: String(entries.length + benched.length), now: String(entries.length - pend), left: String(benched.length + pend) };
+  const away = lineList().length, upNext = phase === 'card' || phase === 'herd';
+  const d = { race: String(upNext ? raceNo + 1 : raceNo), status: BAND_STATUS[phase] || '', started: String(entries.length + benched.length), now: String(entries.length + benched.length - away), left: String(away) };
   d.startLbl = raceNo === 0 || (raceNo === 1 && phase === 'countdown' && !replaying) ? 'starting' : 'started';
   if (live) {
     d.time = race.t.toFixed(1) + ' s'; d.timeSub = phase === 'finished' ? 'final' : '';

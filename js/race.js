@@ -255,8 +255,8 @@ function restartRace() {
   callOff('Race called off. Everybody back to the start.');
   herdTo(null, toCard, .35);
 }
-function newSeries() {
-  clearStats();
+function newSeries(keepStats) {
+  if (!keepStats) clearStats();
   pendingWinnerId = null;
   if (exiting) lastPos.set(exiting.id, [exiting.x, exiting.y, S]);
   lineToField();

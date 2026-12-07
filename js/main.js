@@ -302,11 +302,32 @@ function applyScale() {
   }
   layout(); paintMeta();
 }
-scaleSel.addEventListener('change', () => {
-  uiPref = scaleSel.value;
+const zoomFirst = () => matchMedia('(max-width: 700px), (max-height: 520px)').matches ? 'auto' : '1.15';
+const scaleBox = $('#scaleBox'), scaleCustom = $('#scaleCustom');
+const zoomOk = s => s === 'auto' || (/^\d+(\.\d+)?$/.test(s || '') && +s >= .5 && +s <= 3);
+function setZoom(v) {
+  uiPref = v;
   try { localStorage.setItem('fluff-stakes-size', uiPref); } catch (e) {   }
   applyScale();
+}
+function paintZoom() {
+  const own = [...scaleSel.options].some(o => o.value === uiPref && o.value !== 'custom');
+  scaleSel.value = own ? uiPref : 'custom';
+  scaleBox.hidden = own;
+  if (!own) scaleCustom.value = Math.round(+uiPref * 100);
+}
+scaleSel.addEventListener('change', () => {
+  if (scaleSel.value !== 'custom') { setZoom(scaleSel.value); paintZoom(); return; }
+  scaleBox.hidden = false;
+  scaleCustom.value = Math.round(ui * 100);
+  scaleCustom.focus(); scaleCustom.select();
 });
+scaleCustom.addEventListener('change', () => {
+  const p = Math.round(clamp(parseFloat(scaleCustom.value) || ui * 100, 50, 300));
+  scaleCustom.value = p;
+  setZoom(String(p / 100));
+});
+scaleCustom.addEventListener('keydown', e => { if (e.key === 'Enter') scaleCustom.blur(); });
 window.addEventListener('resize', applyScale);
 if (!document.fullscreenEnabled) fsCorner.hidden = true;
 const menu = $('#menu'), menuTab = $('#menuClose'), menuBtns = [$('#menuBtn'), $('#fsMenu')], menuHome = menu.parentNode, wrapEl = $('.wrap');
@@ -518,8 +539,9 @@ function start() {
   try { const s = localStorage.getItem('fluff-stakes-plates'); if (['off', 'race', 'finish', 'both'].includes(s)) plates = s === 'race' ? 'both' : s; } catch (e) {   }
   try { const s = localStorage.getItem('fluff-stakes-plates-n'); if (['0', '1', '2', '3'].includes(s)) { platesN = +s; if (!platesN) { platesN = 3; plates = 'off'; } } } catch (e) {   }
   platesUI();
-  try { const s = localStorage.getItem('fluff-stakes-size'); if (s && [...scaleSel.options].some(o => o.value === s)) uiPref = s; } catch (e) {   }
-  scaleSel.value = uiPref;
+  uiPref = zoomFirst();
+  try { const s = localStorage.getItem('fluff-stakes-size'); if (zoomOk(s)) uiPref = s; } catch (e) {   }
+  paintZoom();
   try { const s = localStorage.getItem('fluff-stakes-theme'); if (s && [...themeSel.options].some(o => o.value === s)) themePref = s; } catch (e) {   }
   themeSel.value = themePref;
   try { const s = localStorage.getItem('fluff-stakes-look'); if (s === 'light' || s === 'dark') lookPref = s; } catch (e) {   }

@@ -87,14 +87,27 @@ function buildSeries(D) {
   return [head, trail];
 }
 function seriesButtons() {
-  const acts = wcEl('div', 'actions'), mid = wcEl('div', 'res-mid'), side = wcEl('div', 'res-side');
-  const back = wcEl('button', 'btn', 'Back to the race'), save = wcEl('button', 'btn icon-btn');
-  back.type = save.type = 'button'; back.id = 'seriesBack'; save.id = 'seriesSave';
-  back.title = 'Put this race’s card back';
+  const acts = wcEl('div', 'actions'), mid = wcEl('div', 'res-mid'), side = wcEl('div', 'res-side'), tpl = $('#tpl-results-actions').content;
+  const split = wcEl('div', 'split sc-new'), go = wcEl('button', 'btn primary', 'New series'), more = wcEl('button', 'btn primary split-more');
+  const menu = wcEl('div', 'split-menu'), keep = wcEl('button', null, 'New series, keep stats'), save = wcEl('button', 'btn icon-btn');
+  go.type = more.type = keep.type = save.type = 'button';
+  go.id = 'seriesNew'; more.id = 'seriesNewMore'; menu.id = 'seriesMenu'; keep.id = 'seriesNewKeep'; save.id = 'seriesSave';
+  go.title = 'Start over with the same silkies: winners come back, the winners list clears, races count from 1, and the all-time Stats are wiped (asks first)';
+  more.setAttribute('aria-label', 'More ways to start over'); more.setAttribute('aria-haspopup', 'menu'); more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-controls', 'seriesMenu');
+  more.append(tpl.querySelector('#againMore svg').cloneNode(true));
+  menu.setAttribute('role', 'menu'); menu.hidden = true;
+  keep.setAttribute('role', 'menuitem');
+  keep.append(wcEl('small', null, 'Winners come back and races count from 1; the Stats tab keeps its totals'));
+  menu.append(keep); split.append(go, more, menu);
   save.setAttribute('aria-label', 'Save card'); save.title = 'Save this card as a picture';
-  save.append($('#tpl-results-actions').content.querySelector('#saveCard svg').cloneNode(true));
-  mid.append(back); side.append(save); acts.append(mid, side);
-  back.addEventListener('click', seriesBack);
+  save.append(tpl.querySelector('#saveCard svg').cloneNode(true));
+  mid.append(split); side.append(save); acts.append(mid, side);
+  const open = o => { menu.hidden = !o; more.setAttribute('aria-expanded', o); };
+  more.addEventListener('click', () => { open(menu.hidden); if (!menu.hidden) keep.focus(); });
+  menu.addEventListener('keydown', e => { if (e.key === 'Escape') { open(false); more.focus(); } });
+  split.addEventListener('focusout', e => { if (!split.contains(e.relatedTarget)) open(false); });
+  askTwice(go, 'New series', 'Really start a new series?', () => seriesNew(false));
+  keep.addEventListener('click', () => { open(false); seriesNew(true); });
   save.addEventListener('click', () => { const D = seriesUp && seriesUp.D; if (D) savePicture(save, () => seriesImage(D), `fluff-stakes-series-${D.races}-races.png`, 'The Fluff Stakes: series results'); });
   return acts;
 }
@@ -149,7 +162,7 @@ function openSeries() {
     seriesFly(c, elBox(c), padBox(...lp), 0, () => cardBack.delete(i));
   }
   const close = resultsEl.querySelector(':scope > .results-close');
-  seriesUp = { D, raceKids: [...resultsEl.childNodes], seats: [] };
+  seriesUp = { D, seats: [] };
   resultsEl.classList.remove('wm-a', 'wm-b', 'wm-c', 'wm');
   void resultsEl.offsetWidth;
   resultsEl.classList.add('wm', 'sc');
@@ -165,7 +178,7 @@ function openSeries() {
     if (reduceMotion) { if (st.line != null) lineAway.add(st.line); else cardHide.add(st.lane); }
     else el.classList.add('wm-wait');
   }
-  resultsEl.querySelector('#seriesBack').focus({ preventScroll: true });
+  resultsEl.querySelector('#seriesNew').focus({ preventScroll: true });
   if (reduceMotion) return;
   const up = seriesUp;
   setTimeout(() => {
@@ -181,7 +194,7 @@ function openSeries() {
     });
   }, 720);
 }
-function seriesHome(keepLanes) {
+function seriesHome() {
   const up = seriesUp;
   seriesUp = null;
   if (up.watch) up.watch.disconnect();
@@ -194,7 +207,7 @@ function seriesHome(keepLanes) {
       const to = onLine.get(st.line);
       if (!from || !to || reduceMotion) { lineAway.delete(st.line); return; }
       seriesFly(st.el, from, to, k * 60, () => lineAway.delete(st.line));
-    } else if (!keepLanes) {
+    } else {
       const i = st.lane, lp = entries[i] && lastPos.get(entries[i].id);
       cardHide.delete(i);
       if (!from || !lp || reduceMotion) return;
@@ -204,18 +217,14 @@ function seriesHome(keepLanes) {
   });
   return up;
 }
-function seriesBack() {
-  if (!seriesUp) return;
-  const up = seriesHome(true);
-  for (const st of up.seats) if (st.lane != null) cardHide.delete(st.lane);
-  resultsEl.replaceChildren(...up.raceKids);
-  renderCard();
-  runIn();
-  const again = resultsEl.querySelector('#endGame');
-  if (again) again.focus();
+function seriesNew(keepStats) {
+  if (!seriesUp || phase !== 'finished') return;
+  resultsEl.hidden = true;
+  newSeries(keepStats);
+  goBtn.focus();
 }
 function wireSeries() {
-  resultsEl.addEventListener('click', e => { if (seriesUp && e.target.closest('.results-close')) seriesHome(false); }, true);
+  resultsEl.addEventListener('click', e => { if (seriesUp && e.target.closest('.results-close')) seriesHome(); }, true);
   new MutationObserver(() => {
     if (!resultsEl.hidden || !seriesUp) return;
     const up = seriesUp;
