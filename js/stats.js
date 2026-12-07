@@ -289,7 +289,7 @@ function finish() {
   showWinnerCard({
     top: order.slice(0, 3).map((c, q) => ({ i: c.i, place: q + 1, name: nameOf(c.i), time: c.done ? c.time.toFixed(2) + ' s' : 'did not finish', v: entries[c.i].variety, wk: wearKey(entries[c.i]) })),
     close: margin != null && margin < .5, race: raceNo, sub, awards, at: Date.now() });
-  wireAgain(); wireSave();
+  wireAgain(); wireSave(); wireEnd();
   resultsEl.hidden = false;
   applyTips();
   resultsEl.querySelector('#again').addEventListener('click', nextRace);

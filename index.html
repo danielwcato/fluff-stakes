@@ -30,6 +30,7 @@
 <script src="js/stats.js" defer></script>
 <script src="js/winner-card.js" defer></script>
 <script src="js/prizes.js" defer></script>
+<script src="js/series-card.js" defer></script>
 <script src="js/main.js" defer></script>
 <script src="js/welcome.js" defer></script>
 </head>
@@ -425,11 +426,12 @@
       <button class="rm" type="button" id="rm-" aria-label="Remove this silkie" title="Take this silkie out of the race">×</button>
       <div class="sub"><select id="var-" aria-label="Colour" title="This silkie’s colour"></select><span class="quirk"></span><span class="status"></span><span class="no" hidden></span><span class="dup" hidden></span><span class="wins" hidden></span></div>
       <div class="traits"><span class="trait">Pace <span class="pips"></span></span><span class="trait">Focus <span class="pips"></span></span><span class="trait">Zoomies <span class="pips"></span></span></div></template>
-<template id="tpl-results-actions"><div class="actions"><div class="split res-split"><button class="btn primary" type="button" id="again">Next race</button><button class="btn primary split-more" id="againMore" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="againMenu" aria-label="More ways to go on"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.5l3-3 3 3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<template id="tpl-results-actions"><div class="actions"><div class="res-mid"><div class="split res-split"><button class="btn primary" type="button" id="again">Race again?</button><button class="btn primary split-more" id="againMore" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="againMenu" aria-label="More ways to go on"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.5l3-3 3 3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="split-menu" id="againMenu" role="menu" hidden>
         <button type="button" role="menuitem" id="againLine">Line up at the start<small>Everybody walks to the start line and waits there</small></button>
         <button type="button" role="menuitem" id="againAcross">Line up across the paddock<small>Everybody waits in rows across the paddock, every name readable</small></button>
-      </div></div><button class="btn" type="button" id="replay">Watch that one again</button><button class="btn" type="button" id="saveCard" hidden>Save card</button></div></template>
+      </div></div><span class="res-or">or</span><button class="btn danger" type="button" id="endGame">End Game?</button></div>
+      <div class="res-side"><button class="btn icon-btn" type="button" id="replay" aria-label="Watch that one again"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 3.8v4.6h4.6"/><path d="M10.3 9.2v5.6l4.6-2.8z" fill="currentColor" stroke-width="1.6"/></svg></button><button class="btn icon-btn" type="button" id="saveCard" aria-label="Save card" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M7.5 10l4.5 4.5 4.5-4.5"/><path d="M5 17.5v1.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-1.5"/></svg></button></div></div></template>
 <template id="tpl-fs-in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></template>
 <template id="tpl-fs-out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></template>
 </body>

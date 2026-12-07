@@ -48,7 +48,7 @@ const TIPS = {
   sound: 'Little peeps during the race',
   startFresh: 'Back to a first visit: forgets the silkies, winners, Stats and every setting on this device (asks first)',
   newSeries: 'Start over with the same silkies: winners come back, the winners list clears, races count from 1, and the all-time Stats are wiped (asks first)',
-  again: 'Start the next race', replay: 'Run that race again exactly as it happened; it does not count', saveCard: 'Save this card as a picture',
+  again: 'Start the next race', replay: 'Run that race again exactly as it happened; it does not count', saveCard: 'Save this card as a picture', endGame: 'End the series',
   againMore: 'More ways to go on: line up at the start or across the paddock', againLine: 'Walk everyone to the start line and wait there',
   againAcross: 'Walk everyone into rows across the paddock, where every name can be read',
   cardA: 'The winner in a prize rosette, 2nd and 3rd on ribbon tags, the awards as badges',

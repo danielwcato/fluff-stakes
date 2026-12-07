@@ -2,6 +2,7 @@
 const SVGNS = 'http://www.w3.org/2000/svg';
 let cardStyle = (() => { try { const v = localStorage.getItem('fluff-stakes-card'); return ['a', 'b', 'c'].includes(v) ? v : 'a'; } catch (e) { return 'a'; } })();
 let cardData = null, runPending = false;
+let seriesUp = null;
 const wcEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const svgEl = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
 function cardPortrait(p, size, cls) {
@@ -158,7 +159,7 @@ function showWinnerCard(D) {
   renderCard();
 }
 function renderCard() {
-  if (!cardData) return;
+  if (!cardData || seriesUp) return;
   const keep = [...resultsEl.querySelectorAll(':scope > .actions, :scope > .results-close')];
   resultsEl.classList.remove('wm-a', 'wm-b', 'wm-c', 'wm');
   void resultsEl.offsetWidth;
@@ -477,16 +478,20 @@ function paintInside(g, el, cs, r, turns) {
   g.restore();
 }
 async function cardImage(D, style) {
+  const card = wcEl('div', 'results wm wm-' + style);
+  card.replaceChildren(...buildDesign(style, D));
+  card.classList.toggle('wm-narrow', resultsEl.classList.contains('wm-narrow'));
+  return cardPicture(card, D.at, fitPairs);
+}
+async function cardPicture(card, at, ready) {
   try { await document.fonts.ready; } catch (e) {   }
-  const live = getComputedStyle(resultsEl), host = wcEl('div', 'wm-export'), card = wcEl('div', 'results wm wm-' + style);
+  const live = getComputedStyle(resultsEl), host = wcEl('div', 'wm-export');
   host.setAttribute('aria-hidden', 'true'); host.inert = true;
   card.style.width = (resultsEl.offsetWidth || 720 * ui) + 'px'; card.style.padding = live.padding;
-  card.replaceChildren(...buildDesign(style, D));
-  const when = new Date(D.at || Date.now());
+  const when = new Date(at || Date.now());
   card.append(wcEl('p', 'wm-when', new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(when)));
-  card.classList.toggle('wm-narrow', resultsEl.classList.contains('wm-narrow'));
   host.append(card); document.body.append(host);
-  fitPairs(card);
+  if (ready) ready(card);
   try {
     for (const cv of card.querySelectorAll('canvas[data-v]')) drawPortrait(cv, cv.dataset.v, +cv.dataset.sz * 2, cv.dataset.w, cv.dataset.crown === '1');
     const turns = new Map();
@@ -504,19 +509,23 @@ async function cardImage(D, style) {
     return await new Promise(res => cv.toBlob(res, 'image/png'));
   } finally { host.remove(); }
 }
+const fileSafe = (s, dflt) => (s || dflt).normalize('NFC').replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40) || dflt;
 async function saveCard(btn) {
   const D = cardData, style = cardStyle;
-  if (!D || btn.disabled) return;
-  const label = btn.textContent;
+  if (!D) return;
+  await savePicture(btn, () => cardImage(D, style), `fluff-stakes-race-${D.race}-${fileSafe(D.top[0].name, 'winner')}.png`, `${D.top[0].name} wins the Fluff Stakes`);
+}
+async function savePicture(btn, make, name, title) {
+  if (btn.disabled) return;
+  const kids = [...btn.childNodes];
   let failed = false;
   btn.disabled = true;
   try {
-    const blob = await cardImage(D, style);
+    const blob = await make();
     if (!blob) { failed = true; return; }
-    const safe = (D.top[0].name || 'winner').normalize('NFC').replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'winner';
-    const name = `fluff-stakes-race-${D.race}-${safe}.png`, file = new File([blob], name, { type: 'image/png' });
+    const file = new File([blob], name, { type: 'image/png' });
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: `${D.top[0].name} wins the Fluff Stakes` }); return; }
+      try { await navigator.share({ files: [file], title }); return; }
       catch (e) { if (e.name === 'AbortError') return; }
     }
     const a = document.createElement('a'), url = URL.createObjectURL(blob);
@@ -526,7 +535,7 @@ async function saveCard(btn) {
     failed = true; console.error('Save card failed', e);
   } finally {
     if (!failed) btn.disabled = false;
-    else { btn.textContent = 'Could not save'; setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2500); }
+    else { btn.textContent = 'Could not save'; btn.classList.add('says'); setTimeout(() => { btn.replaceChildren(...kids); btn.classList.remove('says'); btn.disabled = false; }, 2500); }
   }
 }
 function wireSave() {
@@ -555,8 +564,11 @@ function paintCardPreview() {
   if (!D) { inner.replaceChildren(); box.style.height = '0px'; return; }
   const acts = wcEl('div', 'actions'), sp = wcEl('span', 'split'), arrow = wcEl('span', 'btn primary split-more'), chev = svgEl('svg', { viewBox: '0 0 12 12' });
   chev.append(svgEl('path', { d: 'M3 7.5l3-3 3 3', stroke: 'currentColor', 'stroke-width': '1.8', fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
-  arrow.append(chev); sp.append(wcEl('span', 'btn primary preview-again', 'Next race'), arrow); acts.append(sp);
-  acts.append(wcEl('span', 'btn', 'Watch that one again'), wcEl('span', 'btn', 'Save card'));
+  arrow.append(chev); sp.append(wcEl('span', 'btn primary preview-again', 'Race again?'), arrow);
+  const mid = wcEl('span', 'res-mid'), side = wcEl('span', 'res-side'), tpl = $('#tpl-results-actions').content;
+  mid.append(sp, wcEl('span', 'res-or', 'or'), wcEl('span', 'btn danger', 'End Game?'));
+  for (const id of ['replay', 'saveCard']) { const b = wcEl('span', 'btn icon-btn'); b.append(tpl.querySelector(`#${id} svg`).cloneNode(true)); side.append(b); }
+  acts.append(mid, side);
   inner.className = 'results wm wm-narrow wm-' + cardStyle;
   inner.replaceChildren(...buildDesign(cardStyle, D), acts);
   fitPairs(inner);

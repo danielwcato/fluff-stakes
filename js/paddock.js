@@ -117,6 +117,7 @@ const LINE_MAX = .55, LINE_FPS = 12, LINE_CHEER = 2.4;
 const lineCv = document.createElement('canvas'), lineG = lineCv.getContext('2d');
 let lineKey = '', lineAt = -1e9, lineTopPx = 0, lineHits = [], lineNew = null, lineHover = null, cheerT = -1e9, cheerPhase = '', btnSeen = null;
 const lineList = () => exiting ? benched.filter(e => e.id !== exiting.id) : benched;
+const lineAway = new Set();
 const btnsLeft = () => (document.documentElement.dataset.corner || '').endsWith('l');
 function btnBox() {
   if (!raceBtnsEl.classList.contains('folded')) {
@@ -165,9 +166,9 @@ function drawLine() {
   const list = lineList();
   if (!list.length) { lineHits = []; return; }
   const L = lineSeats(exiting && benched.some(b => b.id === exiting.id) ? list.concat([benched.find(b => b.id === exiting.id)]) : list);
-  const seats = L.seats.filter(s => !exiting || s.e.id !== exiting.id), P = L.P, fs = W < 600 ? 7.5 : 8.5;
+  const seats = L.seats.filter(s => (!exiting || s.e.id !== exiting.id) && !lineAway.has(s.e.id)), P = L.P, fs = W < 600 ? 7.5 : 8.5;
   const top = L.y - Math.max(P * 1.5, P * 1.05 + fs * 1.45 + 6) - 4, topPx = Math.floor(top * dpr), hPx = Math.ceil((L.y + 5) * dpr) - topPx;
-  const key = [W, H, dpr, topPx, hPx, L.sx, P, seats.length, list.length, seats.length && seats[0].e.id, seats.length && seats[seats.length - 1].e.id, showNos, col.ink, col.tag, col.body].join('|');
+  const key = [W, H, dpr, topPx, hPx, L.sx, P, seats.length, lineAway.size, list.length, seats.length && seats[0].e.id, seats.length && seats[seats.length - 1].e.id, showNos, col.ink, col.tag, col.body].join('|');
   const cheering = animT - cheerT < LINE_CHEER + .5;
   if (key !== lineKey || (!reduceMotion && (cheering || animT - lineAt >= 1 / LINE_FPS))) {
     if (lineCv.width !== Math.ceil(W * dpr) || lineCv.height !== hPx) { lineCv.width = Math.ceil(W * dpr); lineCv.height = hPx; }

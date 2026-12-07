@@ -539,6 +539,7 @@ function start() {
   race = newRace(simEntries(), raceUnits()); resetRender();
   buildCard(); layout(); toCard();
   applyTips(); paintPreview();
+  wireSeries();
   requestAnimationFrame(tick);
 }
 start();

@@ -47,6 +47,11 @@ prizeBook = {
     const out = [0, 1, 2].map(k => r.places[k] && r.places[k].length && r.won[k] ? r.places[k].map(t => ({ kind: t.kind, name: t.name, v: t.v })) : null);
     return out.some(Boolean) ? out : null;
   },
+  given() {
+    return prizeList.filter(r => r.won && r.race > 0).sort((a, b) => a.race - b.race).map(r => ({ race: r.race,
+      places: r.places.map((things, place) => ({ place, things: things.map(t => ({ kind: t.kind, name: t.name, v: t.v })), who: r.won[place] }))
+        .filter(p => p.who && p.things.length) })).filter(r => r.places.length);
+  },
   next() {
     const r = prizeList.find(x => !x.won);
     if (!r) return null;
