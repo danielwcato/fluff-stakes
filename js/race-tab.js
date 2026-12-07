@@ -23,7 +23,7 @@ function paintLenLimits() {
   const span = $('#lenLimits'); if (!span) return;
   const t = s => s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`;
   const [lo, hi] = secsRange(), n = entries.length;
-  span.textContent = `${FT_MIN} to ${FT_MAX} ft, or about ${t(lo)} to ${t(hi)} with ${n} ${n === 1 ? 'silkie' : 'silkies'}.`;
+  span.textContent = `From ${t(lo)} to ${t(hi)} with ${n} ${n === 1 ? 'silkie' : 'silkies'}.`;
 }
 
 const RACE_TYPE_NOTES = {
@@ -78,8 +78,8 @@ let platesQueued = false;
 function paintPlatesSoon() { if (platesQueued) return; platesQueued = true; requestAnimationFrame(() => { platesQueued = false; paintPlates(); }); }
 
 function initLenSpin() {
-  const boxes = ['#distM', '#distI', '#distMin', '#distS'].map(q => $(q));
-  const range = box => box.id === 'distM' ? [FT_MIN, FT_MAX] : box.id === 'distI' ? [0, 11] : box.id === 'distMin' ? secsRange().map(t => Math.floor(t / 60)) : [0, 59];
+  const boxes = ['#distMin', '#distS'].map(q => $(q));
+  const range = box => box.id === 'distMin' ? secsRange().map(t => Math.floor(t / 60)) : [0, 59];
   const put = (box, n, commit) => { box.value = n; box.dispatchEvent(new Event('input')); if (commit) box.dispatchEvent(new Event('change')); };
   for (const box of boxes) {
     const wrap = box.closest('.spin'), caret = wrap.querySelector('.spin-open'), drop = wrap.querySelector('.spin-drop'), wheel = drop.querySelector('.spin-wheel');

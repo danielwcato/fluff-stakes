@@ -35,7 +35,7 @@ const TIPS = {
   pause: 'Pause the race; press again to carry on', skip: 'Jump straight to the result', restart: 'Call this race off and walk everyone back; it does not count',
   'tab-card': 'Race settings: distance, odds, winners and podium plates', 'tab-silkies': 'The field: names, how many, the participants and the live standings', 'tab-season': 'Winners, leaderboard, awards and totals', 'tab-prizes': 'Prizes: what each race’s 1st, 2nd and 3rd place take home', 'tab-settings': 'Settings: speed, look, sound and starting over',
   menuClose: 'Close the menu',
-  distM: 'Race distance in feet, 2 to 98', distS: 'How long the winner usually takes, in seconds; type a time and the distance follows',
+  distS: 'How long the winner usually takes, in seconds',
   openEntries: 'Paste a list of names, one per line',
   less: 'One fewer silkie', more: 'One more silkie', count: 'How many silkies race: tap, type a number, press Enter',
   listToggle: 'Show or hide the list of participants', listSearch: 'Find a participant by name, or #12 for number 12',

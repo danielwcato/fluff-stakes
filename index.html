@@ -118,16 +118,14 @@
             <p class="note" id="setupNote" hidden></p>
           </div>
           <div class="tl-item">
-            <h4>Race distance</h4>
+            <h4>Race time</h4>
             <div class="seg race-len">
-              <label for="distM" class="sr-only">Race distance</label>
-              <span class="len-grp"><span class="spin"><input id="distM" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Race distance in feet"><button class="spin-open" type="button" tabindex="-1" aria-label="Pick the feet"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5l4 4 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><div class="spin-drop" role="listbox" aria-label="Race distance in feet" hidden><div class="spin-wheel"></div><div class="spin-band"></div></div></span><span>ft</span>
-              <span class="spin"><input id="distI" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Race distance, inches over the feet"><button class="spin-open" type="button" tabindex="-1" aria-label="Pick the inches"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5l4 4 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><div class="spin-drop" role="listbox" aria-label="Race distance in inches" hidden><div class="spin-wheel"></div><div class="spin-band"></div></div></span><span>in</span></span>
-              <span class="len-grp"><span aria-hidden="true">≈</span>
-              <span class="spin"><input id="distMin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Typical race time, minutes"><button class="spin-open" type="button" tabindex="-1" aria-label="Pick the minutes"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5l4 4 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><div class="spin-drop" role="listbox" aria-label="Race distance in minutes" hidden><div class="spin-wheel"></div><div class="spin-band"></div></div></span><span>min</span>
-              <span class="spin"><input id="distS" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Typical race time, seconds over the minutes"><button class="spin-open" type="button" tabindex="-1" aria-label="Pick the seconds"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5l4 4 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><div class="spin-drop" role="listbox" aria-label="Race distance in seconds" hidden><div class="spin-wheel"></div><div class="spin-band"></div></div></span><span>s</span></span>
+              <label for="distMin" class="sr-only">Race time</label>
+              <span class="len-grp">
+              <span class="spin"><input id="distMin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Typical race time, minutes"><button class="spin-open" type="button" tabindex="-1" aria-label="Pick the minutes"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5l4 4 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><div class="spin-drop" role="listbox" aria-label="Race time in minutes" hidden><div class="spin-wheel"></div><div class="spin-band"></div></div></span><span>min</span>
+              <span class="spin"><input id="distS" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Typical race time, seconds over the minutes"><button class="spin-open" type="button" tabindex="-1" aria-label="Pick the seconds"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5l4 4 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><div class="spin-drop" role="listbox" aria-label="Race time in seconds" hidden><div class="spin-wheel"></div><div class="spin-band"></div></div></span><span>s</span></span>
             </div>
-            <p class="note">Enter a distance or a time; the other updates to match. The time is about how long the winner takes; luck can make a race shorter or longer. <span id="lenLimits"></span></p>
+            <p class="note">About how long the winner takes; luck can make a race shorter or longer. <span id="lenLimits"></span></p>
           </div>
           <div class="tl-item">
             <h4>Race type</h4>

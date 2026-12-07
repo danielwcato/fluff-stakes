@@ -201,14 +201,13 @@ skipBtn.addEventListener('click', () => {
   while (!raceOver(race) && guard++ < 200000) step(race, DT, rng, emit);
   quiet = false; finish();
 });
-const distIn = $('#distM'), inIn = $('#distI'), minIn = $('#distMin'), secIn = $('#distS');
+const minIn = $('#distMin'), secIn = $('#distS');
 const boxSecs = () => (parseFloat(minIn.value) || 0) * 60 + (parseFloat(secIn.value) || 0);
 const showSecs = t => { t = Math.round(t); minIn.value = Math.floor(t / 60); secIn.value = t % 60; };
-const boxLen = () => ((parseFloat(distIn.value) || 0) * 12 + (parseFloat(inIn.value) || 0)) * INCH;
 let distShownN = 0;
 function showDist(keepSecs) {
   distShownN = entries.length;
-  const t = Math.round(distM / INCH); distIn.value = Math.floor(t / 12); inIn.value = t % 12; if (!keepSecs) showSecs(secsFor(distM));
+  if (!keepSecs) showSecs(secsFor(distM));
   const [lo, hi] = secsRange(); minIn.min = lo; minIn.max = hi;
   paintLenLimits();
 }
@@ -218,9 +217,6 @@ function setDist(m, keepSecs) {
   try { localStorage.setItem('fluff-stakes-distance', distM); } catch (e) {   }
   if (phase === 'card') toCard();
 }
-for (const b of [distIn, inIn]) b.addEventListener('input', () => { const m = boxLen(); if (m >= FT_MIN * FOOT && m <= FT_MAX * FOOT) showSecs(secsFor(m)); });
-for (const b of [minIn, secIn]) b.addEventListener('input', () => { const t = boxSecs(), [lo, hi] = secsRange(); if (t >= lo && t <= hi) { const n = Math.round(metresFor(t) / INCH); distIn.value = Math.floor(n / 12); inIn.value = n % 12; } });
-for (const b of [distIn, inIn]) b.addEventListener('change', () => setDist(boxLen()));
 for (const b of [minIn, secIn]) b.addEventListener('change', () => {
   const t = boxSecs();
   if (!(t > 0)) return showDist();
@@ -280,7 +276,7 @@ $('#more').addEventListener('click', () => {
   if (fieldMix().mine && !seriesStarted() && !fieldLocked()) addToList(); else setCount(entries.length + benched.length + 1);
 });
 countEl.addEventListener('change', () => setCount(parseInt(countEl.value, 10) || entries.length + benched.length));
-for (const box of [countEl, $('#distM'), $('#distI'), $('#distMin'), $('#distS')]) {
+for (const box of [countEl, $('#distMin'), $('#distS')]) {
   box.addEventListener('focus', () => setTimeout(() => { try { box.select(); } catch (e) {   } }, 0));
   box.addEventListener('keydown', e => { if (e.key === 'Enter') box.blur(); });
 }
