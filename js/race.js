@@ -33,7 +33,7 @@ const TIPS = {
   lineUp: 'Walk everyone to the start line and wait there', lineAcross: 'Walk everyone into rows across the paddock, where every name can be read',
   shuffleMain: 'Give everyone a new lane at random: same silkies, new order', shuffleLanes: 'Give everyone a new lane at random: same silkies, new order',
   pause: 'Pause the race; press again to carry on', skip: 'Jump straight to the result', restart: 'Call this race off and walk everyone back; it does not count',
-  'tab-card': 'Race settings: distance, odds, winners and podium plates', 'tab-silkies': 'The field: names, how many, the participants and the live standings', 'tab-season': 'Winners, leaderboard, awards and totals', 'tab-prizes': 'Prizes: what each race’s 1st, 2nd and 3rd place take home', 'tab-settings': 'Settings: speed, look, sound and starting over',
+  'tab-card': 'Race settings: race time, odds, winners and podium plates', 'tab-silkies': 'The field: names, how many, the participants and the live standings', 'tab-season': 'Winners, leaderboard, awards and totals', 'tab-prizes': 'Prizes: what each race’s 1st, 2nd and 3rd place take home', 'tab-settings': 'Settings: speed, look, sound and starting over',
   menuClose: 'Close the menu',
   distS: 'How long the winner usually takes, in seconds',
   openEntries: 'Paste a list of names, one per line',

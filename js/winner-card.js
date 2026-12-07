@@ -279,10 +279,13 @@ const cssLen = (s, full) => {
 };
 function radiiOf(cs, r) {
   return ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(k => {
-    const v = cs['border' + k + 'Radius'].split(' ')[0];
-    return v.endsWith('%') ? parseFloat(v) / 100 * Math.min(r.width, r.height) : cssPx(v);
+    const [a, b = a] = cs['border' + k + 'Radius'].split(' ');
+    if (!a.endsWith('%') && !b.endsWith('%')) return cssPx(a);
+    const x = a.endsWith('%') ? parseFloat(a) / 100 * r.width : cssPx(a), y = b.endsWith('%') ? parseFloat(b) / 100 * r.height : cssPx(b);
+    return Math.abs(x - y) < .01 ? x : { x, y };
   });
 }
+const radiiIn = (rad, d) => rad.map(v => typeof v === 'number' ? Math.max(0, v - d) : { x: Math.max(0, v.x - d), y: Math.max(0, v.y - d) });
 function paintBox(g, cs, r) {
   const rad = radiiOf(cs, r), box = () => { g.beginPath(); g.roundRect(r.left, r.top, r.width, r.height, rad); };
   const shadows = cs.boxShadow === 'none' ? [] : cs.boxShadow.split(/,(?![^(]*\))/).map(s => {
@@ -327,7 +330,7 @@ function paintBox(g, cs, r) {
   } else {
     const out = k => sides.some(s => s.k === k) ? 0 : w, L = out('Left'), T = out('Top'), Rt = out('Right'), B = out('Bottom');
     if (L + T + Rt + B) { g.rect(r.left, r.top, r.width, r.height); g.clip(); g.beginPath(); }
-    g.roundRect(r.left - L + w / 2, r.top - T + w / 2, r.width + L + Rt - w, r.height + T + B - w, rad.map(v => Math.max(0, v - w / 2)));
+    g.roundRect(r.left - L + w / 2, r.top - T + w / 2, r.width + L + Rt - w, r.height + T + B - w, radiiIn(rad, w / 2));
   }
   g.stroke(); g.restore();
 }
@@ -483,7 +486,7 @@ async function cardImage(D, style) {
   card.classList.toggle('wm-narrow', resultsEl.classList.contains('wm-narrow'));
   return cardPicture(card, D.at, fitPairs);
 }
-async function cardPicture(card, at, ready) {
+async function cardPicture(card, at, ready, cap = { side: 3000 }) {
   try { await document.fonts.ready; } catch (e) {   }
   const live = getComputedStyle(resultsEl), host = wcEl('div', 'wm-export');
   host.setAttribute('aria-hidden', 'true'); host.inert = true;
@@ -501,7 +504,7 @@ async function cardPicture(card, at, ready) {
     }
     host.classList.add('wm-flat');
     const R = card.getBoundingClientRect(), cv = document.createElement('canvas');
-    const k = Math.min(3, Math.max(2, window.devicePixelRatio || 1), 3000 / Math.max(R.width, R.height, 1));
+    const k = Math.min(3, Math.max(2, window.devicePixelRatio || 1), cap.side / Math.max(R.width, R.height, 1), cap.area ? Math.sqrt(cap.area / Math.max(R.width * R.height, 1)) : 3);
     cv.width = Math.ceil(R.width * k); cv.height = Math.ceil(R.height * k);
     const g = cv.getContext('2d');
     g.scale(k, k); g.translate(-R.left, -R.top);
@@ -585,7 +588,7 @@ function setCard(d) {
   cardStyle = d;
   try { localStorage.setItem('fluff-stakes-card', d); } catch (e) {   }
   for (const x of document.querySelectorAll('[data-wc]')) x.classList.toggle('on', x.dataset.wc === d);
-  if (cardData && !resultsEl.hidden) renderCard(); else paintPreview();
+  if (cardData && !resultsEl.hidden && !seriesUp) renderCard(); else paintPreview();
 }
 const WC_ORDER = ['a', 'b', 'c'];
 for (const b of document.querySelectorAll('[data-wc-step]')) b.addEventListener('click', () => {
@@ -598,7 +601,7 @@ initPadDrop($('.card-stage'), {
   pick: setCard,
 });
 function cardShowChanged() {
-  if (!cardData || resultsEl.hidden) { paintPreview(); return; }
+  if (!cardData || resultsEl.hidden || seriesUp) { paintPreview(); return; }
   renderCard();
   if (runPending) return;
   const now = new Set([...resultsEl.querySelectorAll('canvas[data-lane]')].map(el => +el.dataset.lane));

@@ -283,7 +283,7 @@ function finish() {
   resultsEl.append(fromTpl('tpl-results-actions'));
   const shut = document.createElement('button');
   shut.className = 'btn small results-close'; shut.type = 'button'; shut.textContent = '×'; shut.setAttribute('aria-label', 'Close the results');
-  shut.addEventListener('click', () => { resultsEl.hidden = true; goBtn.focus(); });
+  shut.addEventListener('click', () => { resultsEl.hidden = true; syncResults(); goBtn.focus(); });
   resultsEl.append(shut);
   resultsEl.classList.remove('wm', 'wm-a', 'wm-b', 'wm-c'); cardData = null;
   showWinnerCard({

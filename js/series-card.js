@@ -104,8 +104,9 @@ async function seriesImage(D) {
   return cardPicture(card, D.at, c => {
     const tr = c.querySelector('.sc-trail');
     if (tr && tr.scrollWidth > tr.clientWidth + 1) c.style.width = (c.offsetWidth + tr.scrollWidth - tr.clientWidth) + 'px';
-  });
+  }, SC_PIC);
 }
+const SC_PIC = { side: 32000, area: 12e6 };
 
 function wireEnd() {
   const b = resultsEl.querySelector('#endGame');
@@ -118,9 +119,9 @@ function seriesInSight(el, to) {
   const h = to.w / 2;
   return { x: Math.min(Math.max(to.x, L - ox + h), R - ox - h), y: Math.min(Math.max(to.y, r.top - oy + h), r.bottom - oy - h), w: to.w };
 }
-function seriesFly(el, from, to, delay, done) {
+function seriesFly(el, from, to, delay, done, alive) {
   const { a, ghost } = fly(el, from, to, delay, done);
-  const stop = () => { if (phase !== 'finished') { a.cancel(); ghost.remove(); done(); } else if (ghost.isConnected) requestAnimationFrame(stop); };
+  const stop = () => { if (phase !== 'finished' || (alive && !alive())) { a.cancel(); ghost.remove(); done(); } else if (ghost.isConnected) requestAnimationFrame(stop); };
   requestAnimationFrame(stop);
 }
 function openSeries() {
@@ -164,6 +165,7 @@ function openSeries() {
     if (reduceMotion) { if (st.line != null) lineAway.add(st.line); else cardHide.add(st.lane); }
     else el.classList.add('wm-wait');
   }
+  resultsEl.querySelector('#seriesBack').focus({ preventScroll: true });
   if (reduceMotion) return;
   const up = seriesUp;
   setTimeout(() => {
@@ -175,7 +177,7 @@ function openSeries() {
       if (st.line != null) lineAway.add(st.line); else cardHide.add(st.lane);
       const to = elBox(st.el);
       if (!st.from || !to.w || !st.el.isConnected) { show(); return; }
-      seriesFly(st.el, st.from, seriesInSight(st.el, to), k * gap, show);
+      seriesFly(st.el, st.from, seriesInSight(st.el, to), k * gap, show, () => seriesUp === up);
     });
   }, 720);
 }
@@ -183,10 +185,11 @@ function seriesHome(keepLanes) {
   const up = seriesUp;
   seriesUp = null;
   if (up.watch) up.watch.disconnect();
+  const froms = up.seats.map(st => st.el.isConnected && !st.el.classList.contains('wm-wait') ? seriesInSight(st.el, elBox(st.el)) : null);
   resultsEl.classList.remove('sc');
   const L = benched.length ? lineSeats(lineList()) : null, onLine = new Map(L ? L.seats.map(st => [st.e.id, padBox(st.x, st.y, L.P)]) : []);
   up.seats.forEach((st, k) => {
-    const from = st.el.isConnected && !st.el.classList.contains('wm-wait') ? seriesInSight(st.el, elBox(st.el)) : null;
+    const from = froms[k];
     if (st.line != null) {
       const to = onLine.get(st.line);
       if (!from || !to || reduceMotion) { lineAway.delete(st.line); return; }
