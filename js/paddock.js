@@ -210,7 +210,7 @@ function signBoard(top, big, cx, cy, fs) {
   g.textAlign = 'left';
 }
 function raceOf(e) {
-  for (let k = winners.length - 1; k >= 0; k--) { const w = winners[k]; if (w.name === e.name && w.variety === e.variety) return w.race; }
+  for (let k = winners.length - 1; k >= 0; k--) { const w = winners[k]; if (w.no != null ? w.no === e.no : w.name === e.name && w.variety === e.variety) return w.race; }
   return null;
 }
 function drawLineTag() {
@@ -764,7 +764,6 @@ function drawScene() {
     g.fillStyle = '#fbf3e4'; g.fill(); g.strokeStyle = col.ink; g.lineWidth = 1.5; g.stroke();
     g.beginPath(); g.ellipse(ex - er * .25, ey - er * .35, er * .18, er * .28, -.4, 0, TAU); g.fillStyle = '#fff'; g.fill();
   }
-  const pickI = entries.findIndex(e => e.id === pickId);
   let spotI = -1;
   if (n > 1 && phase === 'card') {
     if (!spot || animT - spot.t0 > SPOT_EVERY || !entries.some(e => e.id === spot.id)) {
@@ -845,19 +844,15 @@ function drawScene() {
     g.fillStyle = col.ink; g.globalAlpha = .16;
     g.beginPath(); g.ellipse(px, py + sz * .02, sz * .3 * (1 - p.hop * .8), sz * .06, 0, 0, TAU); g.fill();
     g.globalAlpha = 1;
-    if (i === pickI) {
-      g.strokeStyle = col.berry; g.lineWidth = 2.5;
-      g.beginPath(); g.ellipse(px, py + sz * .02, sz * .42, sz * .1, 0, 0, TAU); g.stroke();
-    }
-    const e = entries[i], mine = i === pickI, small = form && sz0 < (form.s + S) / 2, lit = i === spotI;
+    const e = entries[i], small = form && sz0 < (form.s + S) / 2, lit = i === spotI;
     const pk = live ? plateOf(i) : 0;
-    if (pk) plated.push([pk, px, py, sz, p, e.name || 'Silkie ' + (i + 1), mine ? col.berry : col.ink]);
+    if (pk) plated.push([pk, px, py, sz, p, e.name || 'Silkie ' + (i + 1), col.ink]);
     const tag = () => {
       if (pk || (!crowd && !lit)) return;
       if (lit) {
         const fpx = small ? Math.round(13 * Math.min(form.k, 1.7) * 1.3 * 2) / 2 : 19;
         g.font = `700 ${fpx}px ${col.body}`;
-        const nm = e.name || 'Silkie ' + (i + 1), lab = nameLabel(nm, null, mine ? col.berry : col.ink);
+        const nm = e.name || 'Silkie ' + (i + 1), lab = nameLabel(nm, null, col.ink);
         let lx = px - sz * .62 - lab.lw;
         if (lx < 5) lx = px + sz * .66;
         const ly = (small ? py - form.ch / 2 + 1 : py - sz * .5) - lab.lh / 2 - p.hop * sz;
@@ -867,7 +862,7 @@ function drawScene() {
       } else {
         g.font = small ? GRID_FONT() : CROWD_FONT();
         const { name, w } = fitName(e.name || 'Silkie ' + (i + 1), small ? Math.max(40, form.cw - sz * .55 - 16) : 150);
-        const lab = nameLabel(name, w, mine ? col.berry : col.ink);
+        const lab = nameLabel(name, w, col.ink);
         g.drawImage(lab, Math.max(2, px - (small ? sz * .3 : sz * .45) - lab.lw), small ? py - form.ch / 2 + 1 - lab.lh / 2 : py - sz * .5 - lab.lh / 2, lab.lw, lab.lh);
       }
     };
@@ -876,7 +871,7 @@ function drawScene() {
     if (showNos) {
       const by = py - sz * (.34 + p.hop) + sz * .1 * p.sit;
       g.font = `600 ${lit ? Math.round(sz / sz0 * 20) / 2 : 10}px ${col.body}`;
-      const nt = String(e.no), badge = nameLabel(nt, null, mine ? col.berry : col.ink, true);
+      const nt = String(e.no), badge = nameLabel(nt, null, col.ink, true);
       g.drawImage(badge, px - sz * .04 * p.face - badge.lw / 2, by - badge.lh / 2, badge.lw, badge.lh);
     }
     if (!lit) tag();
@@ -955,7 +950,7 @@ function drawScene() {
   }
   for (const i of tagOrder) {
     if (crowd) break;
-    if (i === spotI || (!showAll && i !== pickI && !(phase === 'racing' && i === leaderI))) continue;
+    if (i === spotI || (!showAll && !(phase === 'racing' && i === leaderI))) continue;
     if (live && plateOf(i)) continue;
     if (inCard(i)) continue;
     const [px, py, , sz] = pos[i];
@@ -965,7 +960,7 @@ function drawScene() {
     const ly = py - sz * .14;
     g.textAlign = 'left';
     g.globalAlpha = .82; g.fillStyle = col.tag; g.beginPath(); g.roundRect(lx - 5, ly - 9, w + 10, 18, 9); g.fill(); g.globalAlpha = 1;
-    g.fillStyle = i === pickI ? col.berry : col.ink; g.fillText(name, lx, ly + .5);
+    g.fillStyle = col.ink; g.fillText(name, lx, ly + .5);
   }
   if (litTag) litTag();
   plated.sort((a, b) => b[0] - a[0]);

@@ -16,7 +16,7 @@ function frame(now) {
     if (phase === 'countdown') {
       if (!exiting) countdownT += real;
       if (countdownT >= countdownLen()) {
-        const go = theme.go || 'And they are off. Mostly.'; addLog(go, false, false, false, 4); setHeadline(go, 2);
+        const go = theme.go || 'And they are off. Mostly.'; addLog(go, false, false, 4); setHeadline(go, 2);
         phase = 'racing'; startRace(race, rng, emit);
         peep(3400, .1); syncControls(); paintCard(); paintOdds(); nextForecastAt = now + 300;
       }
@@ -41,7 +41,7 @@ function frame(now) {
     if (++raceFailRun >= 30 && !raceFailNoted) {
       raceFailNoted = true;
       const msg = 'Something went wrong with this race. Reload the page to start again.';
-      try { addLog(msg, false, true, true, 5); setHeadline(msg, 5); } catch (e) {   }
+      try { addLog(msg, true, true, 5); setHeadline(msg, 5); } catch (e) {   }
     }
   }
   try { animT += dtA; stepExit(real); updateRender(dtA); } catch (err) { failOnce('silkies\' movement', err); }
@@ -146,12 +146,12 @@ sheet.addEventListener('submit', ev => {
   const pool = new Map();
   if (!seriesStarted()) for (const e of entries) { if (!pool.has(e.name)) pool.set(e.name, []); pool.get(e.name).push(e); }
   const kept = r.names.map(nm => (pool.get(nm) || []).shift() || null);
-  entries = kept.filter(Boolean); benched = []; pickId = null; pendingWinnerId = null; winners = []; cancelExit();
+  entries = kept.filter(Boolean); benched = []; pendingWinnerId = null; winners = []; cancelExit();
   if (!entries.length) { hueCount = 0; hueBase = Math.random() * 360; }
-  raceNo = 0; tally = { made: 0, won: 0 };
+  raceNo = 0;
   resetPrizes();
   const made = r.names.map((name, i) => { if (kept[i]) return kept[i]; addEntry(); const e = entries[entries.length - 1]; e.name = name; return e; });
-  entries = made; entries.forEach((e, i) => { e.no = i + 1; e.wins = 0; e.rnd = 0; delete e.sn; });
+  entries = made; entries.forEach((e, i) => { e.no = i + 1; e.wins = 0; e.rnd = 0; });
   evenOdds = true; $('#optEven').checked = true; paintRaceType();
   try { localStorage.setItem('fluff-stakes-even', '1'); } catch (e) {   }
   showSheet(false);
@@ -178,10 +178,12 @@ shuffleBtn.addEventListener('click', shuffleLanes);
 function syncResults() { frameEl.classList.toggle('with-results', !resultsEl.hidden); }
 new MutationObserver(syncResults).observe(resultsEl, { attributes: true, attributeFilter: ['hidden'] });
 function askTwice(b, label, really, act) {
+  let timer = 0;
+  const disarm = () => { clearTimeout(timer); b.dataset.armed = ''; b.textContent = label; };
   b.addEventListener('click', () => {
-    if (b.dataset.armed) { b.dataset.armed = ''; b.textContent = label; return act(); }
+    if (b.dataset.armed) { disarm(); return act(); }
     b.dataset.armed = '1'; b.textContent = really;
-    setTimeout(() => { if (b.dataset.armed) { b.dataset.armed = ''; b.textContent = label; } }, 3500);
+    timer = setTimeout(disarm, 3500);
   });
 }
 function startFresh() {
@@ -205,9 +207,15 @@ const minIn = $('#distMin'), secIn = $('#distS');
 const boxSecs = () => (parseFloat(minIn.value) || 0) * 60 + (parseFloat(secIn.value) || 0);
 const showSecs = t => { t = Math.round(t); minIn.value = Math.floor(t / 60); secIn.value = t % 60; };
 let distShownN = 0;
+let raceSecs = 0;
+const toInch = m => clamp(Math.round(m / INCH), FT_MIN * 12, FT_MAX * 12) * INCH;
 function showDist(keepSecs) {
   distShownN = entries.length;
-  if (!keepSecs) showSecs(secsFor(distM));
+  if (raceSecs > 0) {
+    const m = toInch(metresFor(raceSecs));
+    if (m !== distM) { distM = m; try { localStorage.setItem('fluff-stakes-distance', distM); } catch (e) {   } }
+  }
+  if (!keepSecs) { const [lo, hi] = secsRange(); showSecs(raceSecs >= lo && raceSecs <= hi ? raceSecs : secsFor(distM)); }
   const [lo, hi] = secsRange(); minIn.min = lo; minIn.max = hi;
   paintLenLimits();
 }
@@ -221,6 +229,7 @@ for (const b of [minIn, secIn]) b.addEventListener('change', () => {
   const t = boxSecs();
   if (!(t > 0)) return showDist();
   const [lo, hi] = secsRange(), tt = clamp(Math.round(t), lo, hi); showSecs(tt);
+  raceSecs = tt; try { localStorage.setItem('fluff-stakes-time', tt); } catch (e) {   }
   setDist(metresFor(tt), true);
 });
 for (const b of document.querySelectorAll('[data-speed]')) b.addEventListener('click', () => {
@@ -268,7 +277,7 @@ function setCount(n) {
   n = clamp(Math.round(n) || total, benched.length + 2, MAX);
   if (n > total && fieldMix().mine) n = total;
   while (entries.length + benched.length < n) addEntry();
-  while (entries.length + benched.length > n) { const e = entries.pop(); if (e.id === pickId) pickId = null; }
+  while (entries.length + benched.length > n) entries.pop();
   fieldChanged();
 }
 $('#less').addEventListener('click', () => setCount(entries.length + benched.length - 1));
@@ -303,7 +312,8 @@ if (!document.fullscreenEnabled) fsCorner.hidden = true;
 const menu = $('#menu'), menuTab = $('#menuClose'), menuBtns = [$('#menuBtn'), $('#fsMenu')], menuHome = menu.parentNode, wrapEl = $('.wrap');
 let menuReturn = null;
 const ROOM_MIN = 800;
-function menuPush() {
+function menuPush() { menuPushRight(menuPushLeft); }
+function menuPushLeft() {
   let push = 0, covered = 0;
   const open = menu.classList.contains('open'), fs = document.fullscreenElement === frameEl;
   if (open && !fs) {
@@ -475,18 +485,17 @@ themeSel.addEventListener('change', () => {
   applyTheme();
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
-new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layout());
 
-function start(data) {
-  let saved = data && data.entries ? data : null;
-  if (!saved) { try { saved = JSON.parse(localStorage.getItem('fluff-stakes') || 'null'); } catch (e) { saved = null; } }
+function start() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('fluff-stakes') || 'null'); } catch (e) { saved = null; }
   const readable = e => e && typeof e.name === 'string';
   const some = a => a[Math.floor(Math.random() * a.length)];
   const restore = (e, i) => {
     const t = [e.pace, e.focus, e.zoom].every(x => x >= 0 && x <= 1) ? e : rollTraits();
-    return { id: nextId++, no: e.no > 0 ? e.no | 0 : i + 1, name: cutName(e.name), variety: typeof e.variety === 'string' ? e.variety : some(VARIETIES).k,
-      ws: e.ws != null ? e.ws : newWearSeed(), quirk: QUIRKS[e.quirk] ? e.quirk : some(QUIRK_KEYS), wins: e.wins | 0, pace: t.pace, focus: t.focus, zoom: t.zoom, sn: e.sn,
+    return { id: nextId++, no: e.no >= 1 && e.no < 1e6 ? Math.floor(e.no) : i + 1, name: cutName(e.name), variety: typeof e.variety === 'string' ? e.variety : some(VARIETIES).k,
+      ws: Number.isFinite(e.ws) || (typeof e.ws === 'string' && e.ws.length <= 24) ? e.ws : newWearSeed(), quirk: QUIRKS[e.quirk] ? e.quirk : some(QUIRK_KEYS), wins: e.wins | 0, pace: t.pace, focus: t.focus, zoom: t.zoom,
       rnd: e.rnd === 0 || e.rnd === 1 ? e.rnd : undefined };
   };
   const savedList = a => Array.isArray(a) ? a.slice(0, MAX) : [];
@@ -494,13 +503,12 @@ function start(data) {
   if (kept.length) {
     entries = kept.map((k, i) => restore(k.e, i));
     benched = savedList(saved.benched).filter(readable).map((e, i) => restore(e, entries.length + i));
-    for (const e of entries) delete e.sn;
     hueCount = saved.hueCount | 0;
     evenOdds = saved.evenOdds !== false; removeWinner = saved.removeWinner !== false;
     const okWin = w => w && typeof w.name === 'string' && typeof w.variety === 'string' && Number.isFinite(w.time) && Number.isFinite(w.race);
     if (Array.isArray(saved.winners)) winners = saved.winners.filter(okWin).slice(-2000);
+    for (const w of winners) { if (w.wk != null && typeof w.wk !== 'string') delete w.wk; if (!Number.isInteger(w.no)) delete w.no; }
     raceNo = Math.max(0, saved.raceNo | 0);
-    if (data && data.tally) tally = data.tally;
     const p = kept.findIndex(k => k.at === saved.pendingAt);
     if (p >= 0) { pendingWinnerId = entries[p].id; settleWinner(); }
   } else newField(8);
@@ -523,6 +531,7 @@ function start(data) {
   try { liteDraw = localStorage.getItem('fluff-stakes-lite') === '1'; } catch (e) {   }
   applyLite();
   try { const d = parseFloat(localStorage.getItem('fluff-stakes-distance')); if (d >= .5 && d <= 30) distM = clamp(Math.round(d / INCH), FT_MIN * 12, FT_MAX * 12) * INCH; } catch (e) {   }
+  try { const s = parseFloat(localStorage.getItem('fluff-stakes-time')); if (s >= 1 && s <= 3600) raceSecs = Math.round(s); else { raceSecs = Math.round(secsFor(distM)); localStorage.setItem('fluff-stakes-time', raceSecs); } } catch (e) { raceSecs = Math.round(secsFor(distM)); }
   showDist();
   paintNos();
   applyScale();
@@ -532,7 +541,7 @@ function start(data) {
   applyTips(); paintPreview();
   requestAnimationFrame(tick);
 }
-start({});
+start();
 
 const gearMenu = $('#gearMenu');
 const gearMini = $('#gearMini');

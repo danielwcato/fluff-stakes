@@ -546,7 +546,9 @@ function previewData() {
   return { top, close: false, race: raceNo + 1, sub: `${t[0].toFixed(2)} seconds over ${fmtFt(distM)}.`, prizes,
     awards: [['Most time standing around', `${m}, 9.4 s`], ['Most easily distracted', `${n}, 6 interruptions`], ['Longest detour', `${m}, 7 inches the wrong way`], ['Most zoomies', `${n}, 2`], ['Bug hunter', `${m}, 3 bugs chased`], ['Mealworm magnet', `${n}, 2 trips to the mealworms`]] };
 }
-function paintPreview() {
+const afterPreview = [];
+function paintPreview() { paintCardPreview(); for (const f of afterPreview) f(); }
+function paintCardPreview() {
   const box = $('#cardPreview'), inner = box.firstElementChild;
   if (!box.offsetWidth) return;
   const D = previewData();

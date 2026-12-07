@@ -1,3 +1,4 @@
+'use strict';
 const WELCOME_KEY = 'fluff-stakes-welcome', NAMES_TIP_KEY = 'fluff-stakes-names-tip';
 const wlSeen = k => { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } };
 const wlMark = k => { try { localStorage.setItem(k, '1'); } catch (e) {   } };
@@ -94,7 +95,7 @@ function paintNamesTip() {
 function initWelcome() {
   if (fieldMix().mine === 0 && !seriesStarted() && !wlSeen(WELCOME_KEY)) showWelcome();
   paintNamesTip();
-  const ownSave = save; save = (...a) => { const r = ownSave(...a); paintNamesTip(); return r; };
+  afterSave.push(paintNamesTip);
   const ro = new ResizeObserver(placeNamesTip); ro.observe(raceBtnsEl); ro.observe($('#frame'));
   new MutationObserver(placeNamesTip).observe(document.documentElement, { attributes: true, attributeFilter: ['data-corner'] });
   raceBtnsEl.addEventListener('transitionend', placeNamesTip);

@@ -83,7 +83,7 @@ function buildCard() {
     sel.addEventListener('change', () => { e.variety = sel.value; drawPortrait(cv, e.variety, 44, wearKey(e)); save(); });
     li.querySelector('.rm').addEventListener('click', () => {
       if (entries.length <= 2 || fieldLocked() || seriesStarted()) return;
-      entries = entries.filter(x => x !== e); if (pickId === e.id) pickId = null;
+      entries = entries.filter(x => x !== e);
       fieldChanged();
     });
     listEl.append(li); rows.set(e.id, li);
@@ -118,7 +118,6 @@ function paintCard() {
   const live = phase === 'racing' || phase === 'finished';
   $('#card').classList.toggle('racing', live);
   $('#card').classList.toggle('even', evenOdds);
-  $('#card').classList.toggle('season', !!season);
   const locked = phase === 'racing' || phase === 'countdown' || phase === 'herd';
   for (const el of [$('#raceSet'), $('#setup')]) {
     el.classList.toggle('locked', locked);
@@ -143,15 +142,13 @@ function paintCard() {
   const key = order.join(',');
   if (key !== orderKey) { for (const i of order) listEl.append(rows.get(entries[i].id)); orderKey = key; }
   order.forEach((i, rank) => {
-    const e = entries[i], li = rows.get(e.id), c = race.chicks[i], mine = e.id === pickId;
-    li.classList.toggle('mine', mine);
+    const e = entries[i], li = rows.get(e.id), c = race.chicks[i];
     li.querySelector('.pos').textContent = live ? rank + 1 : i + 1;
     li.querySelector('.name').disabled = phase === 'racing' || phase === 'countdown';
     const st = li.querySelector('.status');
     if (live) st.textContent = c.done ? c.time.toFixed(2) + ' s' : phase === 'finished' ? 'still out there, ' + STATUS[c.st] : STATUS[c.st];
     const w = li.querySelector('.wins');
-    if (season && e.sn) { w.hidden = false; w.textContent = e.sn.pts + (e.sn.pts === 1 ? ' pt' : ' pts'); }
-    else { w.hidden = !e.wins; if (e.wins) w.textContent = e.wins === 1 ? '1 win' : e.wins + ' wins'; }
+    w.hidden = !e.wins; if (e.wins) w.textContent = e.wins === 1 ? '1 win' : e.wins + ' wins';
     const d = li.querySelector('.dup');
     d.hidden = !dup[i]; d.textContent = dup[i];
     const nb = li.querySelector('.no');
@@ -185,8 +182,7 @@ function paintMeta() {
   const m = metresOf(LEN());
   const b = t => mkEl('b', [String(t)]);
   const bits = [mkEl('span', [b(entries.length), ` ${entries.length === 1 ? 'silkie' : 'silkies'}`]), mkEl('span', [b((t => `${Math.floor(t / 12)} ft${t % 12 ? ` ${t % 12} in` : ''}`)(Math.round(m / INCH))), ' race, about ', b(`${Math.round(secsFor(m))} s`)])];
-  if (season) bits.push(mkEl('span', ['Season ', b(`${season.done} of ${season.total}`), ' races run']));
-  else if (raceNo) bits.push(mkEl('span', ['Race ', b(raceNo)]));
+  if (raceNo) bits.push(mkEl('span', ['Race ', b(raceNo)]));
   if (raceNo) bits.push(mkEl('span', ['Draw ', b(`#${seed}`)]));
   $('#meta').replaceChildren(...bits);
 }
@@ -206,9 +202,8 @@ function toCard() {
   headImp = 0;
   callEl.textContent = entries.length < 2
     ? `${nameOf(0)} is the only silkie left. Enter more names to race again.`
-    : season ? `Season race ${Math.min(season.total, season.done + 1)} of ${season.total}. ${entries.length} silkies at the start line.`
     : `${entries.length} silkies at the start line. A few of them know why.`;
-  syncControls(); paintCard(); paintMeta(); paintWinners(); paintSeason(); scheduleCardForecast();
+  syncControls(); paintCard(); paintMeta(); paintWinners(); scheduleCardForecast();
   preRaceStart();
 }
 function settleWinner() {
@@ -218,7 +213,6 @@ function settleWinner() {
   if (i < 0) return null;
   const [e] = entries.splice(i, 1);
   benched.push(e);
-  if (pickId === id) pickId = null;
   return { id, variety: e.variety, wk: wearKey(e), from: lastPos.get(id) || [W, H / 2], name: e.name || 'Silkie ' + (i + 1), no: e.no,
     plate: phase === 'finished' && platesN > 0 && (plates === 'finish' || plates === 'both') };
 }
@@ -235,7 +229,7 @@ function herdTo(mutate, then, swirl, to, toRace) {
   phase = 'herd';
   herd = { t: 0, dur: swirl > .6 ? 2.8 : 1.5, from, then, swirl, toGrid: inGrid(), salt: Math.floor(Math.random() * 1000), toRace: !!toRace };
   if (!leaving) { headImp = 0; callEl.textContent = swirl > .6 ? 'Everybody find a new spot.' : 'Back to the start, please.'; }
-  syncControls(); paintCard(); paintOdds(); paintMeta(); paintWinners(); paintSeason();
+  syncControls(); paintCard(); paintOdds(); paintMeta(); paintWinners();
 }
 const rand32 = (() => {
   const buf = new Uint32Array(64);
@@ -269,8 +263,8 @@ function newSeries() {
   herdTo(() => {
     cancelExit();
     entries = entries.concat(benched).sort((a, b) => a.no - b.no); benched = [];
-    for (const e of entries) { e.wins = 0; delete e.sn; }
-    season = null; winners = []; raceNo = 0; tally = { made: 0, won: 0 };
+    for (const e of entries) e.wins = 0;
+    winners = []; raceNo = 0;
     resetPrizes();
     clearLog();
   }, toCard, .35);
@@ -287,35 +281,6 @@ function lineAcross() {
   herdTo(null, toCard, .35, 'grid');
 }
 function nextRace() {
-  if (phase === 'finished' && season && season.over) herdTo(resetSeason, toCard, .35);
-  else if (phase === 'finished') herdTo(null, () => begin(false), .35, 'line', true);
+  if (phase === 'finished') herdTo(null, () => begin(false), .35, 'line', true);
   else if (phase === 'card') begin(false);
 }
-
-const entryName = e => e.name || 'Silkie ' + (entries.indexOf(e) + 1);
-function resetSeason() {
-  season.done = 0; season.over = false;
-  for (const e of entries) e.sn = blankSeason();
-  winners = []; raceNo = 0; pendingWinnerId = null;
-}
-function startSeason(total) {
-  const init = () => { season = { total, done: 0, over: false }; resetSeason(); };
-  if (phase === 'finished') herdTo(init, toCard, .35);
-  else if (phase === 'card') { init(); save(); toCard(); }
-}
-function endSeason() {
-  const stop = () => { season = null; for (const e of entries) delete e.sn; };
-  if (phase === 'finished') herdTo(stop, toCard, .35);
-  else if (phase === 'card') { stop(); save(); toCard(); }
-}
-function scoreSeason(order) {
-  order.forEach((c, r) => {
-    const s = entries[c.i].sn, pts = c.done ? POINTS[r] || 0 : 0;
-    s.pts += pts; s.last = pts; s.res.push(c.done ? r + 1 : 0);
-    if (c.done) { s.best = Math.min(s.best, r + 1); s.time += c.time; if (r === 0) s.wins++; } else s.dnf++;
-    s.idle += c.idle; s.events += c.events; s.back += c.back; s.zooms += c.zooms;
-  });
-  season.done++; season.over = season.done >= season.total;
-}
-const seasonOrder = () => entries.slice().sort((a, b) => b.sn.pts - a.sn.pts || b.sn.wins - a.sn.wins || a.sn.best - b.sn.best || a.sn.dnf - b.sn.dnf || a.sn.time - b.sn.time);
-function paintSeason() {}

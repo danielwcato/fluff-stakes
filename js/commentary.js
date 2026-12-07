@@ -48,21 +48,22 @@ function homeLine(names, k, max = 3) {
 const FOLD_FROM = 8;
 let chatQueue = [], chatNext = 0;
 let homeBuf = [], homeT = 0, lastPackCall = -99;
-function addLog(text, mine, plain, keep, imp = 1, c = null, st = null) {
-  queueLine(chatQueue, { text, mine, keep, imp: imp + (mine ? .5 : 0), c, st, t: plain ? null : race.t, at: performance.now() / 1000 });
+function addLog(text, plain, keep, imp = 1, c = null, st = null) {
+  queueLine(chatQueue, { text, keep, imp, c, st, t: plain ? null : race.t, at: performance.now() / 1000 });
 }
 let winLine = '';
 function winnersCall() {
   const k = clamp(platesN || 1, 1, race.chicks.length);
-  if (k === 1) { chatQueue = chatQueue.filter(q => q.text !== winLine); addLog(winLine, false, false, true, 5); }
+  if (k === 1) { chatQueue = chatQueue.filter(q => q.text !== winLine); addLog(winLine, false, true, 5); }
   else {
     const top = race.chicks.map((c, i) => [c.place, i]).filter(([p]) => p >= 1 && p <= k).sort((a, b) => a[0] - b[0]);
-    addLog('Winners: ' + top.map(([p, i]) => `${ordinal(p)} ${nameOf(i)}`).join(', ') + '.', false, false, true, 5);
+    addLog('Winners: ' + top.map(([p, i]) => `${ordinal(p)} ${nameOf(i)}`).join(', ') + '.', false, true, 5);
     chatQueue[chatQueue.length - 1].places = top.map(([p, i]) => [p, nameOf(i)]);
   }
   chatQueue[chatQueue.length - 1].win = true;
 }
-function callOff(text) { chatQueue = []; chatNext = 0; homeBuf = []; addLog(text, false, false, false, 4); }
+function closeCall() { if (race.chicks.length > 1 && race.nDone < race.chicks.length) winnersCall(); }
+function callOff(text) { chatQueue = []; chatNext = 0; homeBuf = []; addLog(text, false, false, 4); }
 function dropRaceLines() { chatQueue = chatQueue.filter(q => q.st == null); }
 function clearLog() { chatQueue = []; chatNext = 0; homeBuf = []; lastPackCall = -99; logEl.replaceChildren(mkEl('li', ['Nothing has happened yet. Give it a second.'], 'empty')); }
 let preN = 0, preK = 0, lastShout = -1, preHold = 0;
@@ -95,35 +96,35 @@ function shoutOut(e) {
 }
 function preRaceStart() {
   if (performance.now() - exitSaid < EXIT_HOLD) { preN = 0; preK = 0; preHold = exitSaid + EXIT_HOLD; return; }
-  clearLog(); preN = 0; preK = 1; showLine({ text: raceDetails()[0], mine: false, t: null }); preHold = performance.now() + scrollPass();
+  clearLog(); preN = 0; preK = 1; showLine({ text: raceDetails()[0], t: null }); preHold = performance.now() + scrollPass();
 }
 const EXIT_LINES = ['{n} takes a bow and joins the winners\u2019 line. {r}.', '{n} lines up with the other winners. {r}.', 'Off to the winners\u2019 line goes {n}. {r}.'];
 const EXIT_HOLD = 4500;
 let exitSaid = -1e9, exitN = 0, exitText = '';
 function announceExitAct(text) {
-  showLine({ text, mine: false, t: null }); exitText = text; exitSaid = Math.max(exitSaid, performance.now() - EXIT_HOLD + 3000);
+  showLine({ text, t: null }); exitText = text; exitSaid = Math.max(exitSaid, performance.now() - EXIT_HOLD + 3000);
   if (phase === 'card') preHold = Math.max(preHold, performance.now() + 3000);
   headImp = 0; setHeadline(text, 3);
 }
-function keepFarewell() { if (performance.now() - exitSaid < EXIT_HOLD) showLine({ text: exitText, mine: false, t: null }); }
+function keepFarewell() { if (performance.now() - exitSaid < EXIT_HOLD) showLine({ text: exitText, t: null }); }
 function announceExit(name, remain) {
   const text = fillLine(pick(EXIT_LINES, exitN++), { n: name, r: remain === 1 ? '1 silkie remains' : `${remain} silkies remain` });
   const waiting = chatQueue; clearLog(); chatQueue = waiting;
-  showLine({ text, mine: false, t: null }); exitSaid = performance.now(); exitText = text;
+  showLine({ text, t: null }); exitSaid = performance.now(); exitText = text;
   headImp = 0; setHeadline(text, 3);
 }
 function preRaceLine(id) {
   const e = entries.find(x => x.id === id);
   if (!e || phase !== 'card' || performance.now() < preHold) return;
-  if (++preN % 4 === 0) { const d = raceDetails(); showLine({ text: d[preK++ % d.length], mine: false, t: null }); }
-  else showLine({ text: shoutOut(e), mine: e.id === pickId, t: null });
+  if (++preN % 4 === 0) { const d = raceDetails(); showLine({ text: d[preK++ % d.length], t: null }); }
+  else showLine({ text: shoutOut(e), t: null });
   preHold = performance.now() + scrollPass();
 }
 function pumpChat(now) {
   if ((!chatQueue.length && !homeBuf.length) || now < chatNext || (phase === 'racing' && paused)) return;
   let q;
   do q = chatQueue.shift(); while (q && (!lineLive(q, race, leaderI, now / 1000) || (q.fold && !homeBuf.length)));
-  if (!q && homeBuf.length) q = { fold: true, mine: false, t: race.t };
+  if (!q && homeBuf.length) q = { fold: true, t: race.t };
   if (!q) return;
   if (q.fold) { q.text = homeLine(homeBuf, callN++, phoneMQ.matches ? 1 : 3); q.t = homeT; homeBuf = []; setHeadline(q.text, 3); }
   showLine(q);
@@ -134,7 +135,6 @@ let lastLi = null;
 function showLine(q) {
   if (logEl.firstElementChild && logEl.firstElementChild.classList.contains('empty')) logEl.textContent = '';
   const li = document.createElement('li'), mq = document.createElement('span');
-  if (q.mine) li.className = 'mine';
   if (q.win) li.classList.add('win');
   if (q.places) li.places = q.places;
   const tm = document.createElement('time'); tm.textContent = q.t == null ? '' : q.t.toFixed(1) + ' s';
@@ -180,10 +180,10 @@ function emit(type, c, other) {
     if (quiet) return;
     const line = pick(CALLS[type], callN++);
     if (type === 'treat') peep(3600, .08);
-    addLog(line, false, false, false, 4); setHeadline(line, 4);
+    addLog(line, false, false, 4); setHeadline(line, 4);
     return;
   }
-  const mine = entries[c.i].id === pickId, n = nameOf(c.i), total = entries.length;
+  const n = nameOf(c.i), total = entries.length;
   let text, imp, qi = 0;
   if (type === 'finish') {
     const k = callN++;
@@ -193,14 +193,14 @@ function emit(type, c, other) {
     else if (total > FOLD_FROM) {
       if (!homeBuf.length) homeT = race.t;
       homeBuf.push(n);
-      if (!chatQueue.some(q => q.fold)) queueLine(chatQueue, { fold: true, text: '', mine: false, imp: 4.05, st: null, t: race.t, at: performance.now() / 1000 });
+      if (!chatQueue.some(q => q.fold)) queueLine(chatQueue, { fold: true, text: '', imp: 4.05, st: null, t: race.t, at: performance.now() / 1000 });
       return;
     }
     else { text = pick(FINISH.place, k).replace('{p}', () => ordinal(c.place)); imp = 2; }
     text = text.replaceAll('{n}', () => n);
     if (c.place === 1) winLine = text;
     qi = c.place === 2 ? 4.2 : c.place === 3 ? 4.1 : c.place === total ? 4 : 2;
-    if (quiet && c.place !== 1) { addLog(text, mine, false, false, qi); if (c.place === total && total > 1) winnersCall(); return; }
+    if (quiet && c.place !== 1) { addLog(text, false, false, qi); if (c.place === total && total > 1) winnersCall(); return; }
   } else {
     if (quiet) return;
     const arr = CALLS[type];
@@ -208,17 +208,16 @@ function emit(type, c, other) {
     imp = BIG.has(type) ? 2 : 1;
     if (type === ZOOM || type === STARTLE) peep(2700 + hash(c.i) * 900, .07);
     if (imp === 1 && phoneMQ.matches) return;
-    if (!mine && !topSet.has(c.i) && (total > 30 || (imp === 1 && total > 12))) {
+    if (!topSet.has(c.i) && (total > 30 || (imp === 1 && total > 12))) {
       if (imp === 1 || race.t - lastPackCall < PACK_EVERY) return;
       lastPackCall = race.t;
     }
   }
   if (type === 'finish') {
-    addLog(text, mine, false, c.place === 1, qi);
+    addLog(text, false, c.place === 1, qi);
     if (c.place === 1) chatQueue[chatQueue.length - 1].win = true;
     if (c.place === total && total > 1) winnersCall();
-  } else addLog(text, mine, false, false, imp, c, type);
-  if (mine) imp += .5;
+  } else addLog(text, false, false, imp, c, type);
   setHeadline(text, imp);
 }
 

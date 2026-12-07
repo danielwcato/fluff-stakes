@@ -550,8 +550,6 @@ function menuPushRight(own) {
 
 function initHeader() {
   initPicker();
-  const menuPushL = menuPush;
-  menuPush = () => menuPushRight(menuPushL);
   initBarDrag();
   barSmallMQ.addEventListener('change', applyCorner);
   { const c = barCorner(); setMenuSide(c ? c[1] : ''); }

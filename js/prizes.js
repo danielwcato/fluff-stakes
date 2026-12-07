@@ -1,3 +1,4 @@
+'use strict';
 const PRIZE_KEY = 'fluff-stakes-prizes';
 const PRIZE_PLACES = 3;
 const PRIZE_THINGS = 6;
@@ -25,13 +26,14 @@ function loadPrizes() {
     const saved = JSON.parse(localStorage.getItem(PRIZE_KEY) || 'null');
     if (!saved || !Array.isArray(saved.list)) return;
     prizeList = saved.list.slice(0, PRIZE_RACES).map(r => {
-      const places = (r && Array.isArray(r.places) ? r.places : []).slice(0, PRIZE_PLACES)
-        .map(p => (Array.isArray(p) ? p : []).slice(0, PRIZE_THINGS).map(prizeThing)).filter(p => p.length);
+      const read = (r && Array.isArray(r.places) ? r.places : []).slice(0, PRIZE_PLACES)
+        .map(p => (Array.isArray(p) ? p : []).slice(0, PRIZE_THINGS).map(prizeThing));
+      const kept = read.map((p, k) => k).filter(k => read[k].length), places = kept.map(k => read[k]);
       const o = { places };
       if (r && r.fold) o.fold = true;
       if (r && Array.isArray(r.won) && r.race > 0) {
         o.race = Math.floor(r.race);
-        o.won = places.map((_, k) => { const w = r.won[k]; return w && typeof w.name === 'string' ? { name: w.name.slice(0, 40), variety: String(w.variety || ''), wk: String(w.wk || w.variety || '') } : null; });
+        o.won = kept.map(k => { const w = r.won[k]; return w && typeof w.name === 'string' ? { name: w.name.slice(0, 40), variety: String(w.variety || ''), wk: String(w.wk || w.variety || '') } : null; });
       }
       return o;
     }).filter(r => r.places.length);
@@ -98,6 +100,7 @@ function prizeName(t, fixed, label, at) {
   s.setAttribute('role', 'textbox'); s.setAttribute('aria-label', label);
   s.addEventListener('beforeinput', e => { if (e.inputType === 'insertText' && s.textContent.length >= PRIZE_LEN && getSelection().isCollapsed) e.preventDefault(); });
   s.addEventListener('input', () => { if (!s.textContent.trim()) s.replaceChildren(); t.name = prizeText(s.textContent); savePrizes(); });
+  s.addEventListener('drop', e => e.preventDefault());
   s.addEventListener('paste', e => {
     if (s.contentEditable === 'plaintext-only' && !/[\r\n]/.test(e.clipboardData.getData('text/plain'))) return;
     e.preventDefault();

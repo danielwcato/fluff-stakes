@@ -2,8 +2,7 @@
 const rtEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 const TL_FOLDS_KEY = 'fluff-stakes-tl-folds';
-let tlFolded = {};
-try { tlFolded = JSON.parse(localStorage.getItem(TL_FOLDS_KEY) || '{}') || {}; } catch (e) {   }
+const tlFolded = savedMarks(TL_FOLDS_KEY);
 function tlSet(body, open) {
   const b = document.querySelector(`#raceSet .tl .sec-toggle[aria-controls="${body.id}"]`);
   b.setAttribute('aria-expanded', open); body.hidden = !open;
@@ -257,10 +256,9 @@ function initRaceTab() {
     plates = PP_ORDER[(i + dir + PP_ORDER.length) % PP_ORDER.length]; platesUI(); cardShowChanged();
   });
   new ResizeObserver(() => paintPlates()).observe($('#platesPic'));
-  const ownPrev = paintPreview;
-  paintPreview = (...a) => { ownPrev(...a); paintPlates(); $('#cardPreview').zoomPaint(); paintHdrPreviewSoon(); };
+  afterPreview.push(() => { paintPlates(); $('#cardPreview').zoomPaint(); paintHdrPreviewSoon(); });
   initZooms();
-  const ownSave = save; save = (...a) => { const r = ownSave(...a); paintSetupSoon(); paintPlatesSoon(); return r; };
+  afterSave.push(() => { paintSetupSoon(); paintPlatesSoon(); });
   paintSetup();
   initLenSpin();
   initTlFolds();

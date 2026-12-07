@@ -13,11 +13,12 @@ function cleanStats(st) {
   for (const k of ['closest', 'biggest']) { const r = st[k]; if (r && num(r.m) && num(r.race) && str(r.a) && str(r.b)) out[k] = r; }
   const fields = Object.keys(blankRec());
   for (const [key, r] of Object.entries(st.chicks)) {
-    if (!r || typeof r !== 'object' || !str(r.name)) continue;
-    const rec = Object.assign(blankRec(), r);
-    for (const k of fields) if (k !== 'name' && k !== 'v' && !num(rec[k])) rec[k] = 0;
-    if (!str(rec.v)) rec.v = null;
-    if (rec.w != null && !str(rec.w)) delete rec.w;
+    if (!r || typeof r !== 'object' || !str(r.name) || key === '__proto__') continue;
+    const rec = blankRec();
+    for (const k of fields) if (k !== 'name' && k !== 'v') rec[k] = num(r[k]) ? r[k] : 0;
+    rec.name = r.name;
+    if (str(r.v)) rec.v = r.v;
+    if (str(r.w)) rec.w = r.w;
     out.chicks[key] = rec;
   }
   return out;
@@ -181,8 +182,7 @@ function paintStats() {
   row(tot, 'Unfinished runs', st.dnfs);
 }
 {
-  let folded = {};
-  try { folded = JSON.parse(localStorage.getItem('fluff-stakes-folds') || '{}') || {}; } catch (e) {   }
+  const folded = savedMarks('fluff-stakes-folds');
   for (const b of document.querySelectorAll('#pane-season .sec-toggle')) {
     const body = document.getElementById(b.getAttribute('aria-controls')), key = body.id;
     const set = open => { b.setAttribute('aria-expanded', open); body.hidden = !open; };
@@ -219,10 +219,10 @@ function begin(sameDraw) {
   walkIn = phase === 'card' && inGrid();
   waitAt = null;
   replaying = !!sameDraw; herd = null;
-  if (season && season.over && !sameDraw) resetSeason();
   if (!sameDraw) seed = 1 + randBelow(2 ** 32 - 1);
   raceNo++;
   rng = mulberry32(seed);
+  if (distShownN !== entries.length) showDist();
   if (!sameDraw || !lastRun) lastRun = { even: evenOdds, len: raceUnits() };
   race = newRace(simEntries(lastRun.even), lastRun.len); resetRender();
   phase = 'countdown'; countdownT = 0; acc = 0; paused = false; quiet = false; fjob = null;
@@ -235,12 +235,13 @@ function begin(sameDraw) {
 }
 function finish() {
   phase = 'finished'; fjob = null;
+  closeCall();
   const order = standings(), win = order[0], e = entries[win.i];
   odds = race.chicks.map(c => c === win ? 1 : 0); oddsSims = 0;
   if (!replaying) {
     e.wins++;
-    winners.push({ name: nameOf(win.i), variety: e.variety, wk: wearKey(e), race: raceNo, time: win.time });
-    if (season) scoreSeason(order); else pendingWinnerId = e.id;
+    winners.push({ name: nameOf(win.i), variety: e.variety, wk: wearKey(e), no: e.no, race: raceNo, time: win.time });
+    pendingWinnerId = e.id;
     recordStats(order);
     awardPrizes(order);
   }
@@ -252,7 +253,7 @@ function finish() {
     `${win.time.toFixed(2)} seconds over ${fmtFt(metresOf(race.L))}.`,
     margin != null && margin < .15 ? `A photo finish, ${margin.toFixed(2)} s ahead of ${nameOf(order[1].i)}.` : '',
     dnf ? `${dnf} ${dnf === 1 ? 'silkie was' : 'silkies were'} still out there when the stewards gave up.` : '',
-    !season && removeWinner && pendingWinnerId != null && entries.length > 1
+    removeWinner && pendingWinnerId != null && entries.length > 1
       ? `${nameOf(win.i)} leaves the field now, so ${entries.length - 1} ${entries.length === 2 ? 'silkie remains' : 'silkies remain'}.` : '',
   ].filter(Boolean).join(' ');
   const awards = [];
@@ -260,7 +261,7 @@ function finish() {
   if (busy.events > 0) awards.push(['Most easily distracted', `${nameOf(busy.i)}, ${busy.events} ${busy.events === 1 ? 'interruption' : 'interruptions'}`]);
   if (back.back > 0.5) awards.push(['Longest detour', `${nameOf(back.i)}, ${fmtLen(back.back * 3)} the wrong way`]);
   if (zoom.zooms > 0) awards.push(['Most zoomies', `${nameOf(zoom.i)}, ${zoom.zooms}`]);
-  if (!season) {
+  {
     const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`;
     const extras = [
       ['Sleepiest', c => c.acts[NAP] + c.acts[DOZE], n => pl(n, 'nap', 'naps')],
@@ -279,57 +280,13 @@ function finish() {
     while (awards.length < 6 && extras.length) awards.push(extras.splice(Math.floor(pick() * extras.length), 1)[0]);
   }
   resultsEl.replaceChildren();
-  if (season) {
-    resultsEl.append(fromTpl('tpl-results'));
-    resultsEl.querySelector('h2').textContent = `${nameOf(win.i)} wins race ${season.done} of ${season.total}`;
-    resultsEl.querySelector('.sub').textContent = sub;
-    const pod = resultsEl.querySelector('.podium');
-    order.slice(0, 3).forEach((c, q) => {
-      const li = document.createElement('li'), cv = document.createElement('canvas');
-      drawPortrait(cv, entries[c.i].variety, 44, wearKey(entries[c.i]));
-      const pl = document.createElement('span'); pl.className = 'place'; pl.textContent = ordinal(q + 1);
-      const who = document.createElement('span'); who.className = 'who'; who.textContent = nameOf(c.i);
-      const tm = document.createElement('span'); tm.className = 'time';
-      tm.textContent = (c.done ? c.time.toFixed(2) + ' s' : 'did not finish') + (c.done ? `, +${POINTS[q]} pts` : '');
-      who.append(tm); li.append(pl, cv, who); pod.append(li);
-    });
-    const aw = resultsEl.querySelector('.awards');
-    for (const [label, text] of awards) { const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = label; dd.textContent = text; d.append(dt, dd); aw.append(d); }
-  }
   resultsEl.append(fromTpl('tpl-results-actions'));
-  if (season && season.over) {
-    const so = seasonOrder(), ch = so[0], box = document.createElement('div'), txt = document.createElement('div');
-    box.className = 'champ';
-    const cv = document.createElement('canvas'); drawPortrait(cv, ch.variety, 72, wearKey(ch));
-    const h = document.createElement('h2'); h.textContent = `${entryName(ch)} wins the season`;
-    const p = document.createElement('p'); p.className = 'sub';
-    p.textContent = `${ch.sn.pts} points from ${season.total} races, with ${ch.sn.wins} ${ch.sn.wins === 1 ? 'win' : 'wins'}.`
-      + (so[1] ? ` ${entryName(so[1])} is second on ${so[1].sn.pts}` + (so[2] ? ` and ${entryName(so[2])} third on ${so[2].sn.pts}.` : '.') : '');
-    const dl = document.createElement('dl'); dl.className = 'awards';
-    const sAward = (label, f, text) => {
-      const top = entries.reduce((a, b) => f(b.sn) > f(a.sn) ? b : a);
-      if (f(top.sn) <= 0) return;
-      const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
-      dt.textContent = label; dd.textContent = `${entryName(top)}, ${text(top.sn)}`; d.append(dt, dd); dl.append(d);
-    };
-    sAward('Season: most time standing around', s => s.idle, s => `${s.idle.toFixed(0)} s`);
-    sAward('Season: most easily distracted', s => s.events, s => `${s.events} interruptions`);
-    sAward('Season: longest detour', s => s.back, s => `${fmtLen(s.back * 3)} the wrong way`);
-    sAward('Season: races not finished', s => s.dnf, s => `${s.dnf} of ${season.total}`);
-    txt.append(h, p); box.append(cv, txt, dl);
-    resultsEl.prepend(box);
-    callEl.textContent = `${entryName(ch)} is the season champion!`; headImp = 9; headAt = performance.now();
-    resultsEl.querySelector('#again').textContent = 'New season';
-    const out = document.createElement('button'); out.className = 'btn'; out.type = 'button'; out.textContent = 'Back to single races';
-    out.addEventListener('click', endSeason);
-    resultsEl.querySelector('.actions').append(out);
-  }
   const shut = document.createElement('button');
   shut.className = 'btn small results-close'; shut.type = 'button'; shut.textContent = '×'; shut.setAttribute('aria-label', 'Close the results');
   shut.addEventListener('click', () => { resultsEl.hidden = true; goBtn.focus(); });
   resultsEl.append(shut);
   resultsEl.classList.remove('wm', 'wm-a', 'wm-b', 'wm-c'); cardData = null;
-  if (!season) showWinnerCard({
+  showWinnerCard({
     top: order.slice(0, 3).map((c, q) => ({ i: c.i, place: q + 1, name: nameOf(c.i), time: c.done ? c.time.toFixed(2) + ' s' : 'did not finish', v: entries[c.i].variety, wk: wearKey(entries[c.i]) })),
     close: margin != null && margin < .5, race: raceNo, sub, awards, at: Date.now() });
   wireAgain(); wireSave();
@@ -337,13 +294,13 @@ function finish() {
   applyTips();
   resultsEl.querySelector('#again').addEventListener('click', nextRace);
   resultsEl.querySelector('#replay').addEventListener('click', () => { raceNo--; begin(true); });
-  syncControls(); orderKey = ''; paintCard(); paintOdds(); paintMeta(); paintWinners(); paintSeason(); save();
-  if (!season) runIn();
+  syncControls(); orderKey = ''; paintCard(); paintOdds(); paintMeta(); paintWinners(); save();
+  runIn();
 }
 function syncControls() {
   goSplit.hidden = phase === 'racing' || phase === 'countdown' || phase === 'herd';
   goMore.disabled = entries.length < 2; setGoMenu(false);
-  goBtn.textContent = phase !== 'finished' ? 'Start race' : season && season.over ? 'New season' : 'Next race';
+  goBtn.textContent = phase !== 'finished' ? 'Start race' : 'Next race';
   goBtn.disabled = entries.length < 2;
   const soon = phase === 'countdown' || (phase === 'herd' && !!herd && herd.toRace);
   for (const b of [pauseBtn, skipBtn, restartBtn]) { b.hidden = phase !== 'racing' && !soon; b.disabled = phase !== 'racing'; }

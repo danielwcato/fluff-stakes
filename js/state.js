@@ -22,7 +22,7 @@ const VARIETIES = [
   { k: 'teal', n: 'Teal', body: '#7fcac5', shade: '#5cb0ab', det: '#2f7672' },
   { k: 'pride', n: 'Pride', body: '#fff8f0', shade: 'rgba(255, 255, 255, .45)', det: '#4b3b78', pat: 'flag', bands: ['#ef5b5b', '#f8a23d', '#f6dd55', '#5cbf6b', '#4f86d6', '#9b5fc6'] },
 ];
-const VAR_BY_KEY = Object.fromEntries(VARIETIES.map(v => [v.k, v]));
+const VAR_BY_KEY = Object.assign(Object.create(null), Object.fromEntries(VARIETIES.map(v => [v.k, v])));
 function variety(key) {
   if (VAR_BY_KEY[key]) return VAR_BY_KEY[key];
   const m = /^hue:(\d+):(\d+)$/.exec(key);
@@ -108,7 +108,7 @@ const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let entries = [], nextId = 1, hueCount = 0;
-let pickId = null, tally = { made: 0, won: 0 }, raceNo = 0;
+let raceNo = 0;
 let benched = [];
 const FOOT = .3048, FT_MIN = 2, FT_MAX = 98;
 const feetOf = m => m / FOOT, INCH = .0254;
@@ -155,9 +155,6 @@ let platesN = 3;
 let rs = [], particles = [], animT = 0, topSet = new Set(), topRank = [], leaderI = -1, leaderSince = 0, lastLeadCall = 0;
 let callN = 0, headImp = 0, headAt = 0, orderKey = '', lastOrderAt = 0;
 let evenOdds = true, removeWinner = true, winners = [], pendingWinnerId = null, replaying = false, herd = null;
-let season = null;
-const POINTS = [10, 7, 5, 4, 3, 2, 1];
-const blankSeason = () => ({ pts: 0, last: 0, wins: 0, best: 999, time: 0, dnf: 0, res: [], idle: 0, events: 0, back: 0, zooms: 0 });
 const MAX = 500, lastPos = new Map();
 let ui = 1, uiPref = 'auto';
 const autoScale = () => clamp(Math.floor(Math.min(window.innerWidth / 1300, window.innerHeight / 860) * 20) / 20, 1, 3);
@@ -190,7 +187,7 @@ function addEntry() {
   entries.push(Object.assign({ id: nextId++, no, rnd: 1, name: freeName(), variety: freeVariety(), ws: newWearSeed(), quirk: QUIRK_KEYS[Math.floor(Math.random() * QUIRK_KEYS.length)], wins: 0 }, rollTraits()));
 }
 function newField(n) {
-  entries = []; hueCount = 0; hueBase = Math.random() * 360; pickId = null;
+  entries = []; hueCount = 0; hueBase = Math.random() * 360;
   for (let i = 0; i < n; i++) addEntry();
 }
 const pendingAt = () => pendingWinnerId == null ? -1 : entries.findIndex(e => e.id === pendingWinnerId);
@@ -200,10 +197,17 @@ const fieldNow = () => leavingWinner() ? entries.filter(e => e.id !== pendingWin
 const rosterNow = () => entries.concat(benched).sort((a, b) => a.no - b.no);
 const seriesStarted = () => raceNo > 0;
 let wiping = false;
+const afterSave = [];
 function save() {
-  if (wiping) return;
-  try { localStorage.setItem('fluff-stakes', JSON.stringify({ entries, benched, nextId, hueCount, evenOdds, removeWinner, season, winners, raceNo, pendingAt: pendingAt() })); saveTrouble('field', null); }
-  catch (e) { saveTrouble('field', e); }
+  if (!wiping) {
+    try { localStorage.setItem('fluff-stakes', JSON.stringify({ entries, benched, nextId, hueCount, evenOdds, removeWinner, winners, raceNo, pendingAt: pendingAt() })); saveTrouble('field', null); }
+    catch (e) { saveTrouble('field', e); }
+  }
+  for (const f of afterSave) f();
+}
+function savedMarks(key) {
+  try { const v = JSON.parse(localStorage.getItem(key) || 'null'); if (v && typeof v === 'object' && !Array.isArray(v)) return v; } catch (e) {   }
+  return {};
 }
 const saveBad = new Set();
 let saveWarned = false;
